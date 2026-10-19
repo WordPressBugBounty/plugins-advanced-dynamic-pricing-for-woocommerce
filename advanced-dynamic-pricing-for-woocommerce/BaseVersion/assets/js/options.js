@@ -40,6 +40,12 @@ jQuery(document).ready(function ($) {
     }, 0);
 
     setTimeout(function () {
+        $('#enable_ai_assistant').change(function () {
+            $('#ai_assistant_temperature, #ai_assistant_max_tokens').closest('tr').toggle(this.checked)
+        }).trigger('change');
+    }, 0);
+
+    setTimeout(function () {
         $('#process_product_strategy').change(function (e) {
             if (e.target.value === "after") {
                 $('#process_product_strategy_after_use_price').closest('tr').show()

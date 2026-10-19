@@ -511,6 +511,9 @@ jQuery(document).ready(function ($) {
         }
         return new_rule;
     }
+    // exposed so other admin widgets (e.g. the AI chat) can insert a rule row
+    // the same way the rule list itself does, without duplicating this logic
+    window.wdpAddRule = add_rule;
 
     function blockRuleTypeSelector($rule) {
       let $ruleTypeSelect = $rule.find('.rule-type select');
@@ -2629,6 +2632,10 @@ jQuery(document).ready(function ($) {
         if ( data.message_notice_discount ) {
           $container.find('[name="rule[advertising][message_notice_discount]"]').val(data.message_notice_discount);
         }
+
+        if ( data.message_notice_coupon_not_apply ) {
+          $container.find('[name="rule[advertising][message_notice_coupon_not_apply]"]').val(data.message_notice_coupon_not_apply);
+        }
       }
     }
 
@@ -4368,7 +4375,7 @@ let RuleBlocks = (function () {
     if (data.additional.blocks && data.additional.blocks.cartAdjustments) {
       this.setCartAdjustmentsOpen(data.additional.blocks.cartAdjustments.isOpen === '1')
     } else {
-      let isNotEmpty = Array.isArray(data.cart_adjustments) && data.conditions.cart_adjustments
+      let isNotEmpty = Array.isArray(data.cart_adjustments) && data.cart_adjustments.length
       this.setCartAdjustmentsOpen(isNotEmpty)
     }
 

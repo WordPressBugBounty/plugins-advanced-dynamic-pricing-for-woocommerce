@@ -181,6 +181,16 @@ interface Rule
     public function getMessageNoticeDiscount();
 
     /**
+     * @param string $message
+     */
+    public function setMessageNoticeCouponNotApply($message);
+
+    /**
+     * @return string
+     */
+    public function getMessageNoticeCouponNotApply();
+
+    /**
      * @return \DateTime|null
      */
     public function getDateFrom();

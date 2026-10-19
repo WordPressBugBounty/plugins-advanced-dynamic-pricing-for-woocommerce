@@ -11,6 +11,9 @@ use ADP\BaseVersion\Includes\Database\Repository\RuleRepositoryInterface;
 use ADP\BaseVersion\Includes\Helpers\Helpers;
 use ADP\BaseVersion\Includes\WC\WcProductCustomAttributesCache;
 use ADP\BaseVersion\Includes\Database\Repository\PersistentRuleRepositoryInterface;
+use ADP\BaseVersion\Includes\Database\Models\ChatMessage;
+use ADP\BaseVersion\Includes\Database\Repository\ChatRepository;
+use ADP\BaseVersion\Includes\Ai\RuleAssistant;
 use ADP\Factory;
 use WC_Data_Store;
 use ADP\BaseVersion\Includes\Enums\RuleTypeEnum;
@@ -78,7 +81,6 @@ class Ajax
     public function register()
     {
         add_action('wp_ajax_' . self::ACTION_PREFIX, array($this, 'ajaxRequests'));
-        add_action('wp_ajax_nopriv_' . self::ACTION_PREFIX, array($this, 'ajaxRequests'));
     }
 
     public function ajaxRequests()
@@ -86,6 +88,14 @@ class Ajax
         $result = null;
 
         check_ajax_referer(self::SECURITY_ACTION, self::SECURITY_QUERY_ARG);
+
+        if (!current_user_can(AdminPage::CAPABILITY)) {
+            wp_send_json_error(
+                __('You do not have permission.', 'advanced-dynamic-pricing-for-woocommerce'),
+                403
+            );
+        }
+
         //phpcs:ignore WordPress.Security.ValidatedSanitizedInput, WordPress.Security.NonceVerification.Missing
         $method = htmlspecialchars($_POST['method'] ?? "", ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401);
 
@@ -475,15 +485,44 @@ class Ajax
             return;
         }
         //phpcs:ignore WordPress.Security, WordPress.Security.ValidatedSanitizedInput
-        $rule = $_POST['rule'];
+        $data = $this->ruleDataFromRawPost($_POST['rule']);
+        $rule = Rule::fromArray($data);
 
+        // insert or update
+        $id = $this->ruleRepository->storeRule($rule);
+
+        if ($data['rule_type'] === RuleTypeEnum::PERSISTENT()->getValue()) {
+            if ( $data['enabled'] === 1 ) {
+                $this->persistentRuleRepository->addRule($this->persistentRuleRepository->getAddRuleData($id, $this->context), $id);
+            } else {
+                $this->persistentRuleRepository->removeRule($id);
+            }
+        } else {
+            $this->persistentRuleRepository->removeRule($id);
+        }
+
+        return $id;
+    }
+
+    /**
+     * Normalizes a raw `rule[...]` POST array (the shape both the rule editor's own form
+     * submit and a serialized-form snapshot share) into the Rule::fromArray()-compatible
+     * shape. Shared by ajax_save_rule() (actually persisting it) and ajax_ai_chat_send()
+     * (just reading the open rule's current, possibly-unsaved on-screen state as context).
+     *
+     * @param array $rule raw `$_POST['rule']`-shaped array
+     *
+     * @return array Rule::fromArray()-compatible data
+     */
+    private function ruleDataFromRawPost($rule)
+    {
         $title = htmlspecialchars(
             $rule['title'] ? stripcslashes($rule['title']) : "",
             ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401
         );
 
-        // prepare data to store each rule in db
         $data = array(
+            'id'                       => empty($rule['id']) ? null : (int)$rule['id'],
             'deleted'                  => 0,
             'enabled'                  => (isset($rule['enabled']) && $rule['enabled'] === 'on') ? 1 : 0,
             'exclusive'                => (isset($rule['exclusive']) && $rule['exclusive']) ? 1 : 0,
@@ -511,26 +550,8 @@ class Ajax
             unset($data['additional']['disabled_by_plugin']);
         }
 
-        $data['id'] = empty($rule['id']) ? null : (int)$rule['id'];
-
-        $rule = Rule::fromArray($data);
-
-        // insert or update
-        $id = $this->ruleRepository->storeRule($rule);
-
-        if ($data['rule_type'] === RuleTypeEnum::PERSISTENT()->getValue()) {
-            if ( $data['enabled'] === 1 ) {
-                $this->persistentRuleRepository->addRule($this->persistentRuleRepository->getAddRuleData($id, $this->context), $id);
-            } else {
-                $this->persistentRuleRepository->removeRule($id);
-            }
-        } else {
-            $this->persistentRuleRepository->removeRule($id);
-        }
-
-        return $id;
+        return $data;
     }
-
 
     function sanitize_array_text_fields($array)
     {
@@ -741,5 +762,97 @@ class Ajax
         catch (\Exception $e) {
             wp_send_json_error($e->getMessage());
         }
+    }
+
+    public function ajax_ai_chat_history()
+    {
+        $userId = get_current_user_id();
+        $messages = ChatRepository::getHistory($userId, RuleAssistant::HISTORY_LIMIT);
+        return array_map(function (ChatMessage $message) {
+            return $message->getData();
+        }, $messages);
+    }
+
+    public function ajax_ai_chat_send()
+    {
+        // the chat is hidden when the assistant is switched off; refuse here as well, so that an
+        // old open page cannot keep using it
+        if ( ! $this->context->getOption('enable_ai_assistant', true)) {
+            wp_send_json_error(__('The AI assistant is turned off in Settings → AI Assistant.', 'advanced-dynamic-pricing-for-woocommerce'));
+        }
+
+        $userId = get_current_user_id();
+        //phpcs:ignore WordPress.Security.ValidatedSanitizedInput, WordPress.Security.NonceVerification.Missing
+        $text = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
+        //phpcs:ignore WordPress.Security.ValidatedSanitizedInput, WordPress.Security.NonceVerification.Missing
+        $ruleId = !empty($_POST['rule_id']) ? absint($_POST['rule_id']) : null;
+        if ($text === '') {
+            wp_send_json_error(__('Message is empty', 'advanced-dynamic-pricing-for-woocommerce'));
+        }
+        //phpcs:ignore WordPress.Security.ValidatedSanitizedInput, WordPress.Security.NonceVerification.Missing
+        $tab = ! empty($_POST['tab']) ? sanitize_key(wp_unslash($_POST['tab'])) : RuleAssistant::TAB_RULES;
+        $liveRuleState = $this->parseLiveRuleState($ruleId);
+        $history = ChatRepository::getHistory($userId, RuleAssistant::HISTORY_LIMIT, $ruleId);
+        $userMessage = ChatMessage::fromArray(array(
+            'user_id' => $userId, 'role' => ChatMessage::ROLE_USER, 'message' => $text, 'rule_id' => $ruleId,
+        ));
+        ChatRepository::addMessage($userMessage);
+        $aiResult = $this->generateAiChatReply($text, $ruleId, $userId, $history, $liveRuleState, $tab);
+        $assistantMessage = ChatMessage::fromArray(array(
+            'user_id' => $userId, 'role' => ChatMessage::ROLE_ASSISTANT, 'message' => $aiResult['reply'], 'rule_id' => $ruleId,
+        ));
+        ChatRepository::addMessage($assistantMessage);
+        return array(
+            'user' => $userMessage->getData(), 'assistant' => $assistantMessage->getData(),
+            'rule' => $aiResult['rule'], 'titles' => $aiResult['titles'], 'links' => $aiResult['links'],
+            'edited' => $aiResult['edited'],
+            'go_to_rules' => $aiResult['go_to_rules'],
+        );
+    }
+
+    /**
+     * The open rule's current, possibly-unsaved on-screen form state - the chat should
+     * reason about what's actually on screen (including the admin's own, still-unsaved
+     * edits, or a prior still-unsaved AI edit from earlier in the conversation), not
+     * whatever was last saved to the database, which `rule_state` may well be ahead of.
+     * Sent by ai-chat.js as `.serialize()` of the open rule's <form>, i.e. the exact same
+     * `rule[...]` shape a real save submits - wp_parse_str() reconstructs the nested array
+     * from that query-string encoding the same way PHP would from a real form POST.
+     *
+     * $ruleId may be null/0: the open rule could be a draft the chat itself inserted a
+     * moment ago that the admin hasn't clicked Save on yet, which has no database id at
+     * all (ai-chat.js still sends its `rule_state` either way) - both empty is the valid
+     * "discussing an unsaved draft" case, just like a real numeric match for a saved rule.
+     *
+     * @return array|null Rule::getData() shape, or null if absent/malformed/for a different rule
+     */
+    private function parseLiveRuleState($ruleId)
+    {
+        //phpcs:ignore WordPress.Security.ValidatedSanitizedInput, WordPress.Security.NonceVerification.Missing
+        if (empty($_POST['rule_state']) || ! is_string($_POST['rule_state'])) {
+            return null;
+        }
+
+        //phpcs:ignore WordPress.Security.ValidatedSanitizedInput, WordPress.Security.NonceVerification.Missing
+        wp_parse_str(wp_unslash($_POST['rule_state']), $parsed);
+
+        if (empty($parsed['rule']) || ! is_array($parsed['rule'])) {
+            return null;
+        }
+
+        $data = $this->ruleDataFromRawPost($parsed['rule']);
+        $isSameRule = empty($data['id']) && empty($ruleId) ? true : (int)$data['id'] === (int)$ruleId;
+        if ( ! $isSameRule) {
+            return null;
+        }
+
+        return Rule::fromArray($data)->getData();
+    }
+
+    private function generateAiChatReply($text, $ruleId, $userId, $history, $liveRuleState = null, $tab = RuleAssistant::TAB_RULES)
+    {
+        $result = RuleAssistant::handle($text, $ruleId, $history, $liveRuleState, $tab);
+        $result['reply'] = apply_filters('adp_ai_chat_reply', $result['reply'], $text, $ruleId, $userId);
+        return $result;
     }
 }

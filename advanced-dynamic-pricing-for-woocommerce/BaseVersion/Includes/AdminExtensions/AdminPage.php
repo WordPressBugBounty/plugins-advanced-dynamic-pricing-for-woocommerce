@@ -3,6 +3,7 @@
 namespace ADP\BaseVersion\Includes\AdminExtensions;
 
 use ADP\BaseVersion\Includes\Context;
+use ADP\BaseVersion\Includes\Ai\RuleAssistant;
 use ADP\BaseVersion\Includes\AdminExtensions\AdminPage\AdminTabInterface;
 use ADP\BaseVersion\Includes\AdminExtensions\AdminPage\Tabs\Options;
 
@@ -12,6 +13,7 @@ class AdminPage
 {
     const SLUG = 'wdp_settings';
     const TAB_REQUEST_KEY = 'tab';
+    const CAPABILITY = 'manage_woocommerce';
 
     /**
      * @var AdminTabInterface[]
@@ -72,7 +74,7 @@ class AdminPage
                 'woocommerce',
                 __('Pricing Rules', 'advanced-dynamic-pricing-for-woocommerce'),
                 __('Pricing Rules', 'advanced-dynamic-pricing-for-woocommerce'),
-                'manage_woocommerce',
+                self::CAPABILITY,
                 self::SLUG,
                 array($this, 'showAdminPage'));
         });
@@ -159,6 +161,63 @@ class AdminPage
         wp_localize_script('wdp_admin-footer-text-rated', 'wdp_admin_footer_text_rated_data', $wdp_data);
 
         $this->currentTab->enqueueScripts();
+
+        $this->enqueueAiChat($currentTab::getKey());
+    }
+
+    /**
+     * The AI assistant chat is available on every tab. Enqueued after the tab's own scripts so
+     * that on the Rules tab it loads after rules.js (it calls window.wdpAddRule to insert
+     * drafted rules). The tab key goes along with every message - the backend answers with the
+     * rule-drafting instructions on the Rules tab and the settings reference everywhere else.
+     */
+    protected function enqueueAiChat($tabKey)
+    {
+        // Settings -> AI Assistant -> "Enable AI assistant": off means no tab, no chat, no scripts
+        if ( ! adp_context()->getOption('enable_ai_assistant', true)) {
+            return;
+        }
+
+        $baseVersionUrl = WC_ADP_PLUGIN_URL . "/BaseVersion/";
+        $isRulesTab     = $tabKey === RuleAssistant::TAB_RULES;
+
+        wp_enqueue_style('wdp_ai-chat-styles', $baseVersionUrl . 'assets/css/ai-chat.css', array(), WC_ADP_VERSION);
+        wp_enqueue_script('wdp_ai-chat', $baseVersionUrl . 'assets/js/ai-chat.js', array('jquery'), WC_ADP_VERSION, true);
+
+        wp_localize_script('wdp_ai-chat', 'wdp_ai_chat_data', array(
+            'security'           => wp_create_nonce(Ajax::SECURITY_ACTION),
+            'security_query_arg' => Ajax::SECURITY_QUERY_ARG,
+            'tab'                => $tabKey,
+            'rules_url'          => admin_url('admin.php?page=' . self::SLUG . '&tab=' . RuleAssistant::TAB_RULES . '&wdp_open_ai_chat=1'),
+            'status'             => RuleAssistant::checkAvailability(),
+            'connectors_url'     => admin_url('options-connectors.php'),
+            'i18n'               => array(
+                'title'                => __('AI assistant', 'advanced-dynamic-pricing-for-woocommerce'),
+                'placeholder'          => $isRulesTab
+                    ? __('Describe the discount you want', 'advanced-dynamic-pricing-for-woocommerce')
+                    : __('Ask about the plugin settings', 'advanced-dynamic-pricing-for-woocommerce'),
+                'send'                 => __('Send', 'advanced-dynamic-pricing-for-woocommerce'),
+                'loading'              => __('Loading…', 'advanced-dynamic-pricing-for-woocommerce'),
+                'empty'                => $isRulesTab
+                    ? __('No messages yet. Ask something about your pricing rules.', 'advanced-dynamic-pricing-for-woocommerce')
+                    : __('No messages yet. Ask where a setting is or what it does.', 'advanced-dynamic-pricing-for-woocommerce'),
+                'typing'               => __('Thinking…', 'advanced-dynamic-pricing-for-woocommerce'),
+                'error'                => __('Something went wrong. Please try again.', 'advanced-dynamic-pricing-for-woocommerce'),
+                'maximize'             => __('Expand', 'advanced-dynamic-pricing-for-woocommerce'),
+                'restore'              => __('Collapse', 'advanced-dynamic-pricing-for-woocommerce'),
+                'minimize'             => __('Minimize', 'advanced-dynamic-pricing-for-woocommerce'),
+                'new_rule'             => __('New rule', 'advanced-dynamic-pricing-for-woocommerce'),
+                'remove_context'       => __('Remove this rule from the conversation', 'advanced-dynamic-pricing-for-woocommerce'),
+                'wp_version_required'  => __('AI assistant requires Wordpress 7.0 or later', 'advanced-dynamic-pricing-for-woocommerce'),
+                'not_configured'       => sprintf(
+                    /* translators: 1: URL of the Settings -> Connectors page, 2: URL of the MCP server plugins search on wordpress.org */
+                    __("No AI provider is configured yet. Connect one under <a href=\"%1\$s\">Settings → Connectors</a>.\n\nYou can configure MCP access too. Please install one of <a href=\"%2\$s\">these plugins</a>.", 'advanced-dynamic-pricing-for-woocommerce'),
+                    admin_url('options-connectors.php'),
+                    'https://wordpress.org/plugins/search/mcp+server/'
+                ),
+                'open_rules_tab'       => __('Open the Rules tab', 'advanced-dynamic-pricing-for-woocommerce'),
+            ),
+        ));
     }
 
     protected function detectCurrentTab()

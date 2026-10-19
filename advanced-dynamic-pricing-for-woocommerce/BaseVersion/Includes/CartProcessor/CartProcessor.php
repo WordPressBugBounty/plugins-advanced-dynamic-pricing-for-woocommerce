@@ -36,6 +36,7 @@ use ADP\BaseVersion\Includes\Debug\CartCalculatorListener;
 use ADP\BaseVersion\Includes\Enums\ShippingMethodEnum;
 use ADP\BaseVersion\Includes\ProductExtensions\ProductExtension;
 use ADP\BaseVersion\Includes\SpecialStrategies\CompareStrategy;
+use ADP\BaseVersion\Includes\WC\Utils;
 use ADP\BaseVersion\Includes\WC\WcAdpMergedCouponHelper;
 use ADP\BaseVersion\Includes\WC\WcCartItemFacade;
 use ADP\BaseVersion\Includes\WC\WcCustomerSessionFacade;
@@ -396,7 +397,7 @@ class CartProcessor
         }
 
         $optionDontProcessCart = apply_filters('adp_dont_process_cart_on_page_load', $this->context->getOption("dont_recalculate_cart_on_page_load", true));
-        if( $first AND $optionDontProcessCart ) {
+        if( $first AND $optionDontProcessCart AND ! $this->isApplyingNewCoupon() ) {
             $doFirst = true;
             $this->cartBuilder->populateCart($cart, $wcCart);
             return $cart;
@@ -779,7 +780,13 @@ class CartProcessor
         if ($this->context->useCachedCart()) {
             $cartHash = $this->getCartHash($wcCart, $cart);
             WC()->session->set("adp_cart_hash", $cartHash);
-            WC()->session->set('adp_cached_cart', $cart->toArray());
+
+            $cachedCart = $cart->toArray();
+            $cachedCart['originCouponsCodes'] = array_values(array_intersect(
+                $cachedCart['originCouponsCodes'],
+                $wcCart->get_applied_coupons()
+            ));
+            WC()->session->set('adp_cached_cart', $cachedCart);
         }
 
         $this->listener->processFinished($wcCart, WC()->session);
@@ -787,6 +794,26 @@ class CartProcessor
         do_action('wdp_process_complete', $wcCart, $result, $cart, $this);
 
         return $cart;
+    }
+
+    protected function isApplyingNewCoupon(): bool
+    {
+        //phpcs:ignore WordPress.Security.NonceVerification.Recommended -- detection only, the real nonce check happens in WC_Form_Handler / WC_AJAX::apply_coupon themselves
+        if ( ! empty($_REQUEST['coupon_code'])) {
+            return true;
+        }
+
+        if ($this->wcCart && ! empty($this->wcCart->get_applied_coupons())) {
+            return true;
+        }
+
+        $activationQueryArg = $this->context->getOption('activation_query_arg');
+        //phpcs:ignore WordPress.Security.NonceVerification.Recommended -- detection only, see above
+        if ($activationQueryArg && ! empty($_GET[$activationQueryArg])) {
+            return true;
+        }
+
+        return $this->context->isWCStoreAPIRequest();
     }
 
     protected function normalizeCart($wcCart) {
@@ -804,6 +831,8 @@ class CartProcessor
         $newNotices = [];
         //phpcs:ignore WordPress.WP.I18n.TextDomainMismatch
         $appliedSuccessfullyText = __('Coupon code applied successfully.', 'woocommerce');
+        $isCouponApplied = wc_has_notice($appliedSuccessfullyText, 'success');
+
         foreach (wc_get_notices() as $type => $notices) {
             if ($type === "success") {
                 $notices = array_filter($notices, function ($notice) use ($appliedSuccessfullyText) {
@@ -823,15 +852,10 @@ class CartProcessor
         );
 
         foreach ( $initialCoupons as $initialCoupon ) {
-            wc_add_notice(
-                sprintf(
-                    /* translators: invalid coupon message*/
-                    //phpcs:ignore WordPress.WP.I18n.TextDomainMismatch, WordPress.WP.I18n.MissingTranslatorsComment
-                    __( 'Sorry, it seems the coupon "%s" is invalid - it has now been removed from your order.', 'woocommerce' ),
-                    esc_html( $initialCoupon )
-                ),
-                'error'
-            );
+            $message = $isCouponApplied
+                ? Utils::getWcCouponCantApplyMessage($initialCoupon)
+                : Utils::getWcCouponRemovedMessage($initialCoupon);
+            wc_add_notice($message, 'error');
         }
     }
 

@@ -25,6 +25,9 @@ class Loader
     {
         $this->define();
         add_action('init', array($this, 'initPlugin'));
+        // WordPress 6.9+: pricing rules for external AI clients, see Ai\Abilities
+        \ADP\BaseVersion\Includes\Ai\Abilities::init();
+        \ADP\BaseVersion\Includes\Ai\ModelSettings::init();
         add_action( 'before_woocommerce_init', function() {
             if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
                 \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables',

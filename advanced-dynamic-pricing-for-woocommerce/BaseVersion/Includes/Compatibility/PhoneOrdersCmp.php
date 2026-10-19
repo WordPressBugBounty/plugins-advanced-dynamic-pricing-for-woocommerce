@@ -21,6 +21,8 @@ class PhoneOrdersCmp
     const CART_ITEM_COST_UPDATED_MANUALLY_KEY = 'cost_updated_manually';
     const CART_ITEM_ALLOW_PO_DISCOUNT_KEY = 'allow_po_discount';
     const CART_ITEM_SKIP_KEY = 'wpo_skip_item';
+    const CART_ITEM_COST_SIG_KEY = 'wpo_item_cost_sig';
+    const SIGNING_KEY_OPTION = 'adp_wpo_price_signing_key';
 
     /**
      * @var Context
@@ -44,6 +46,46 @@ class PhoneOrdersCmp
     public function withContext(Context $context)
     {
         $this->context = $context;
+    }
+
+    public function isActive()
+    {
+        return defined('WC_PHONE_ORDERS_VERSION') || class_exists('WC_Phone_Orders_Loader');
+    }
+
+    public static function getSigningKey()
+    {
+        $key = get_option(self::SIGNING_KEY_OPTION);
+        if (!is_string($key) || strlen($key) < 32) {
+            $key = wp_generate_password(64, true, true);
+            if (!add_option(self::SIGNING_KEY_OPTION, $key, '', 'no')) {
+                $key = get_option(self::SIGNING_KEY_OPTION);
+            }
+        }
+        return $key;
+    }
+
+    public static function computeCostSignature($productId, $variationId, $cost)
+    {
+        $payload = (int)$productId . ':' . (int)$variationId . ':' . wc_format_decimal((string)$cost, wc_get_price_decimals());
+        return hash_hmac('sha256', $payload, self::getSigningKey());
+    }
+
+    protected function hasValidCostSignature(WcCartItemFacade $facade)
+    {
+        $trdPartyData = $facade->getThirdPartyData();
+
+        if (empty($trdPartyData[self::CART_ITEM_COST_SIG_KEY]) || !isset($trdPartyData[self::CART_ITEM_COST_KEY])) {
+            return false;
+        }
+
+        $expected = self::computeCostSignature(
+            $facade->getProductId(),
+            $facade->getVariationId(),
+            $trdPartyData[self::CART_ITEM_COST_KEY]
+        );
+
+        return hash_equals($expected, (string)$trdPartyData[self::CART_ITEM_COST_SIG_KEY]);
     }
 
     public function sanitizeWcCart($wcCart)
@@ -116,6 +158,10 @@ class PhoneOrdersCmp
      */
     public function isCartItemCostUpdateManually(WcCartItemFacade $facade)
     {
+        if (!$this->isActive() || !$this->hasValidCostSignature($facade)) {
+            return null;
+        }
+
         $trdPartyData = $facade->getThirdPartyData();
 
         return isset($trdPartyData[self::CART_ITEM_COST_UPDATED_MANUALLY_KEY]) ? $trdPartyData[self::CART_ITEM_COST_UPDATED_MANUALLY_KEY] : null;
@@ -128,6 +174,10 @@ class PhoneOrdersCmp
      */
     public function getCartItemCustomPrice(WcCartItemFacade $facade)
     {
+        if (!$this->isActive() || !$this->hasValidCostSignature($facade)) {
+            return null;
+        }
+
         $trdPartyData = $facade->getThirdPartyData();
 
         return isset($trdPartyData[self::CART_ITEM_COST_KEY]) ? $trdPartyData[self::CART_ITEM_COST_KEY] : null;

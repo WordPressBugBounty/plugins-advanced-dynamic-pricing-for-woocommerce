@@ -1176,6 +1176,10 @@ class RuleStorage
         if (isset($ruleData->advertising['message_notice_discount'])) {
             $rule->setMessageNoticeDiscount($ruleData->advertising['message_notice_discount']);
         }
+
+        if (isset($ruleData->advertising['message_notice_coupon_not_apply'])) {
+            $rule->setMessageNoticeCouponNotApply($ruleData->advertising['message_notice_coupon_not_apply']);
+        }
     }
 
     /**

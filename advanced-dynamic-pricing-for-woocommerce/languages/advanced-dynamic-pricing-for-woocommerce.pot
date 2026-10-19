@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Dynamic Pricing for WooCommerce (Pro)\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-28 08:52+0000\n"
+"POT-Creation-Date: 2026-10-19 06:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: \n"
@@ -30,7 +30,7 @@ msgstr ""
 msgid " not from list: %s"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:290
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:321
 #: BaseVersion/views/admin_page/tabs/options/individual_wc_coupon_suppress_coupons.php:7
 #: BaseVersion/views/admin_page/tabs/options/individual_wc_coupon_suppress_coupons.php:12
 msgid "\"Individual use\" WC coupon suppress coupons added by rules"
@@ -67,6 +67,12 @@ msgstr ""
 msgid "%1$s should not be called earlier the %2$s action."
 msgstr ""
 
+#. %s: fee amount
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1099
+#, php-format
+msgid "%s fee"
+msgstr ""
+
 #. total items count
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Paginator.php:46
 #, php-format
@@ -75,6 +81,18 @@ msgid_plural "%s items"
 msgstr[0] ""
 msgstr[1] ""
 
+#. %s: discount amount
+#: BaseVersion/Includes/Ai/RuleBuilder.php:2455
+#, php-format
+msgid "%s off"
+msgstr ""
+
+#. %s: discount amount
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1080
+#, php-format
+msgid "%s off the cart"
+msgstr ""
+
 #. Message about the imported rule
 #: BaseVersion/Includes/ImportExport/ImporterCSV.php:78
 #, php-format
@@ -82,6 +100,24 @@ msgid "%s rule were imported"
 msgid_plural "%s  rules were imported"
 msgstr[0] ""
 msgstr[1] ""
+
+#. %s: fee percent
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1220
+#, php-format
+msgid "%s%% fee"
+msgstr ""
+
+#. %s: discount percentage
+#: BaseVersion/Includes/Ai/RuleBuilder.php:2467
+#, php-format
+msgid "%s%% off"
+msgstr ""
+
+#. %s: discount percent
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1075
+#, php-format
+msgid "%s%% off the cart"
+msgstr ""
 
 #: BaseVersion/views/conditions/customer/order-count.php:67
 #: BaseVersion/views/conditions/cart/subtotal.php:13
@@ -234,6 +270,119 @@ msgstr ""
 msgid "Add rule for the product"
 msgstr ""
 
+#. 1: discount description (e.g. "50% off"), 2: item name
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1691
+#, php-format
+msgid ""
+"Added a draft BOGO discount rule: %1$s \"%2$s\" with the qualifying purchase."
+" Review it below and click Save to apply it."
+msgstr ""
+
+#. %s: gift product name
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1553
+#, php-format
+msgid ""
+"Added a draft BOGO rule: free \"%s\" with the qualifying purchase. Review it "
+"below and click Save to apply it."
+msgstr ""
+
+#. %s: target name
+#: BaseVersion/Includes/Ai/RuleBuilder.php:782
+#, php-format
+msgid ""
+"Added a draft bulk pricing rule for \"%s\". Review the quantity ranges below "
+"and click Save to apply it."
+msgstr ""
+
+#. 1: the bundled products, 2: discount description
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1801
+#, php-format
+msgid ""
+"Added a draft bundle: %1$s together at %2$s. Review it below and click Save "
+"to apply it."
+msgstr ""
+
+#. %s: adjustment description, e.g. "10% fee"
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1329
+#, php-format
+msgid ""
+"Added a draft cart adjustment: %s. Review it below and click Save to apply "
+"it."
+msgstr ""
+
+#. %s: discount description, e.g. "10% off the cart"
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1117
+#, php-format
+msgid ""
+"Added a draft cart discount: %s. Review it below and click Save to apply it."
+msgstr ""
+
+#. 1: what is bought, 2: what is discounted, 3: discount description
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1919
+#, php-format
+msgid ""
+"Added a draft combo deal: buy %1$s, get %2$s at %3$s. Review it below and "
+"click Save to apply it."
+msgstr ""
+
+#. %s: gift product name
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1463
+#, php-format
+msgid ""
+"Added a draft gift rule: free \"%s\". Review it below and click Save to "
+"apply it."
+msgstr ""
+
+#. %s: target name
+#: BaseVersion/Includes/Ai/RuleBuilder.php:933
+#, php-format
+msgid ""
+"Added a draft role discount for \"%s\". Review it below and click Save to "
+"apply it."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1017
+msgid ""
+"Added a draft role-restricted bulk pricing rule. Review it below and click "
+"Save to apply it."
+msgstr ""
+
+#. 1: discount description (e.g. "10% off"), 2: target name
+#: BaseVersion/Includes/Ai/RuleBuilder.php:584
+#, php-format
+msgid ""
+"Added a draft rule: %1$s \"%2$s\". Review it below and click Save to apply "
+"it."
+msgstr ""
+
+#. 1: set size, 2: discount description (e.g. "33.33% off")
+#: BaseVersion/Includes/Ai/RuleBuilder.php:727
+#, php-format
+msgid ""
+"Added a draft set-of-%1$d rule at %2$s - pick the product yourself in the "
+"rules list, then click Save to apply it."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:929
+msgid ""
+"Added a draft store-wide role discount. Review it below and click Save to "
+"apply it."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1018
+msgid ""
+"Added a draft store-wide, role-restricted bulk pricing rule. Review it below "
+"and click Save to apply it."
+msgstr ""
+
+#. 1: set size, 2: target name, 3: discount description (e.g. "33.33% off")
+#: BaseVersion/Includes/Ai/RuleBuilder.php:720
+#, php-format
+msgid ""
+"Added a draft: a set of %1$d \"%2$s\" for %3$s. Review it below and click "
+"Save to apply it."
+msgstr ""
+
 #: BaseVersion/Includes/Settings/OptionsInstaller.php:203
 msgid "Added {{qty}} free {{product_name}}"
 msgstr ""
@@ -262,19 +411,19 @@ msgstr ""
 msgid "Advanced Dynamic Pricing for WooCommerce is available"
 msgstr ""
 
-#: BaseVersion/Includes/Loader.php:128
+#: BaseVersion/Includes/Loader.php:131
 msgid "Advanced Dynamic Pricing for WooCommerce requires active WooCommerce!"
 msgstr ""
 
 #. A message about the need for a specific php version
-#: BaseVersion/Includes/Loader.php:122
+#: BaseVersion/Includes/Loader.php:125
 #, php-format
 msgid ""
 "Advanced Dynamic Pricing for WooCommerce requires PHP version %s or later."
 msgstr ""
 
 #. A message about the need for a specific php version
-#: BaseVersion/Includes/Loader.php:135
+#: BaseVersion/Includes/Loader.php:138
 #, php-format
 msgid ""
 "Advanced Dynamic Pricing for WooCommerce requires WooCommerce version %s or "
@@ -282,7 +431,7 @@ msgid ""
 msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:595
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:265
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:267
 msgid "Advertising"
 msgstr ""
 
@@ -299,7 +448,7 @@ msgstr ""
 msgid "After cart contents"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:302
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:333
 #: BaseVersion/views/admin_page/tabs/options/process_product_strategy.php:25
 msgid "After matching condition"
 msgstr ""
@@ -311,6 +460,39 @@ msgstr ""
 #: BaseVersion/Includes/CustomizerExtensions/CustomizerExtensions.php:708
 #: BaseVersion/Includes/CustomizerExtensions/CustomizerExtensions.php:756
 msgid "After order total"
+msgstr ""
+
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:292
+msgid "AI Assistant"
+msgstr ""
+
+#: BaseVersion/views/admin_page/admin_page.php:81
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:195
+msgid "AI assistant"
+msgstr ""
+
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:211
+msgid "AI assistant requires Wordpress 7.0 or later"
+msgstr ""
+
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:251
+#: BaseVersion/views/admin_page/tabs/options/ai_assistant_max_tokens.php:17
+msgid "AI assistant: max tokens"
+msgstr ""
+
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:244
+#: BaseVersion/views/admin_page/tabs/options/ai_assistant_temperature.php:18
+msgid "AI assistant: temperature"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleAssistant.php:115
+msgid "AI Client is not available on this site (requires WordPress 7.0+)."
+msgstr ""
+
+#. %s: error message from the AI provider
+#: BaseVersion/Includes/Ai/RuleAssistant.php:360
+#, php-format
+msgid "AI request failed: %s"
 msgstr ""
 
 #. Author of the plugin
@@ -356,6 +538,10 @@ msgstr ""
 msgid "all time"
 msgstr ""
 
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1190
+msgid "all WooCommerce coupons disabled"
+msgstr ""
+
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:283
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:409
 msgid "amount"
@@ -379,6 +565,10 @@ msgstr ""
 msgid "Any product"
 msgstr ""
 
+#: BaseVersion/Includes/Ai/TargetResolver.php:110
+msgid "any product"
+msgstr ""
+
 #: BaseVersion/views/admin_page/tabs/rules/templates.php:156
 msgid "Any products"
 msgstr ""
@@ -396,9 +586,9 @@ msgstr ""
 msgid "Applied to visible products"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:361
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:387
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:466
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:392
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:418
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:497
 #: BaseVersion/views/admin_page/tabs/rules.php:94
 #: BaseVersion/views/admin_page/tabs/options/external_coupons_behavior.php:19
 #: BaseVersion/views/admin_page/tabs/options/external_coupons_behavior.php:38
@@ -409,7 +599,7 @@ msgstr ""
 msgid "Apply at first to:"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:425
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:456
 msgid "Apply pricing rules to backend orders"
 msgstr ""
 
@@ -430,11 +620,11 @@ msgstr ""
 msgid "Apply to category/tag pages"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:362
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:393
 msgid "Apply to unmodified cart"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:388
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:419
 msgid "Apply to unmodified cart items only"
 msgstr ""
 
@@ -448,6 +638,10 @@ msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:134
 msgid "As appears in the cart"
+msgstr ""
+
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:198
+msgid "Ask about the plugin settings"
 msgstr ""
 
 #: BaseVersion/Includes/CustomizerExtensions/CustomizerExtensions.php:516
@@ -466,6 +660,16 @@ msgstr ""
 #: BaseVersion/views/admin_page/tabs/rules/templates.php:166
 #: BaseVersion/views/admin_page/tabs/rules/templates.php:275
 msgid "Attributes"
+msgstr ""
+
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:245
+#: BaseVersion/views/admin_page/tabs/options/ai_assistant_temperature.php:6
+msgid "Auto (0.2 if the model takes it)"
+msgstr ""
+
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:252
+#: BaseVersion/views/admin_page/tabs/options/ai_assistant_max_tokens.php:6
+msgid "Auto (2500 if the model takes it)"
 msgstr ""
 
 #: BaseVersion/Includes/Helpers/Helpers.php:588
@@ -560,7 +764,7 @@ msgstr ""
 msgid "Before cart contents"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:298
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:329
 #: BaseVersion/views/admin_page/tabs/options/process_product_strategy.php:21
 msgid "Before matching condition"
 msgstr ""
@@ -595,13 +799,21 @@ msgstr ""
 msgid "Below product summary"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:366
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:397
 msgid "Best between coupon and rule"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:263
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:282
 #: BaseVersion/views/admin_page/tabs/options/apply_discount_for_onsale_products.php:22
 msgid "Best between discounted regular price and sale price"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1639
+msgid "BOGO discount settings"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1511
+msgid "BOGO settings"
 msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:176
@@ -630,6 +842,10 @@ msgstr ""
 
 #: BaseVersion/Includes/Helpers/Helpers.php:586
 msgid "Bulk mode"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:765
+msgid "bulk pricing settings"
 msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/templates/wdp-sortable-blocks.php:129
@@ -687,6 +903,10 @@ msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/templates/wdp-sortable-blocks.php:186
 msgid "Bulk table message"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1791
+msgid "bundle settings"
 msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:168
@@ -749,6 +969,10 @@ msgstr ""
 msgid "Cart"
 msgstr ""
 
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1313
+msgid "cart adjustment"
+msgstr ""
+
 #: BaseVersion/Includes/Helpers/Helpers.php:589
 msgid "Cart adjustments"
 msgstr ""
@@ -772,6 +996,16 @@ msgstr ""
 
 #: BaseVersion/Includes/Core/Rule/CartCondition/ConditionsLoader.php:76
 msgid "Cart items"
+msgstr ""
+
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:315
+#: BaseVersion/views/admin_page/tabs/options/cart_message_when_wc_coupon_cant_apply.php:7
+msgid "Cart message when WooCommerce coupon can't be applied"
+msgstr ""
+
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:309
+#: BaseVersion/views/admin_page/tabs/options/cart_message_when_wc_coupon_removed.php:7
+msgid "Cart message when WooCommerce coupon removed"
 msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:590
@@ -810,11 +1044,11 @@ msgstr ""
 msgid "Cents"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:278
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:297
 msgid "Cents|If selected, prices will end with: 0."
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:272
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:291
 msgid "Cents|Override the cents on the calculated price."
 msgstr ""
 
@@ -826,7 +1060,7 @@ msgstr ""
 msgid "Cheap products"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:322
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:353
 #: BaseVersion/views/admin_page/tabs/options/process_product_strategy_after_use_price.php:23
 msgid "Cheapest"
 msgstr ""
@@ -857,6 +1091,10 @@ msgstr ""
 msgid "Clone"
 msgstr ""
 
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:207
+msgid "Collapse"
+msgstr ""
+
 #: BaseVersion/Includes/Settings/OptionsInstaller.php:147
 #: BaseVersion/views/admin_page/tabs/options/combine_fees.php:7
 #: BaseVersion/views/admin_page/tabs/options/combine_fees.php:12
@@ -867,6 +1105,10 @@ msgstr ""
 #: BaseVersion/views/admin_page/tabs/options/combine_discounts.php:8
 #: BaseVersion/views/admin_page/tabs/options/combine_discounts.php:12
 msgid "Combine multiple fixed discounts"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1909
+msgid "combo deal settings"
 msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:64
@@ -914,6 +1156,45 @@ msgstr ""
 msgid "Cost"
 msgstr ""
 
+#. 1: the name/value the AI tried to match, 2: short noun phrase for what was being drafted, e.g. "discount settings"
+#: BaseVersion/Includes/Ai/RuleBuilder.php:2218
+#, php-format
+msgid ""
+"Could not find \"%1$s\" - added the %2$s as a draft, but you'll need to pick "
+"it yourself in the filter field above."
+msgstr ""
+
+#. %s: product name the AI couldn't find
+#: BaseVersion/Includes/Ai/RuleBuilder.php:420
+#, php-format
+msgid ""
+"Could not find \"%s\" to require it in the cart too - add that condition "
+"yourself in the Conditions section if needed."
+msgstr ""
+
+#. %s: country name the AI couldn't find
+#: BaseVersion/Includes/Ai/RuleBuilder.php:452
+#, php-format
+msgid ""
+"Could not find the country \"%s\" - add that condition yourself in the "
+"Conditions section if needed."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1960
+msgid ""
+"Could not set up the extra condition(s) you asked for - the rest of the rule "
+"was still drafted, so please add/adjust them yourself in the Conditions "
+"section."
+msgstr ""
+
+#. %s: the weekday name the AI gave
+#: BaseVersion/Includes/Ai/RuleBuilder.php:493
+#, php-format
+msgid ""
+"Could not tell which weekday \"%s\" is - add the Days of week condition "
+"yourself in the Conditions section."
+msgstr ""
+
 #: BaseVersion/Includes/Core/Rule/CartCondition/Impl/ShippingCountry.php:47
 msgid "Country"
 msgstr ""
@@ -928,6 +1209,18 @@ msgstr ""
 
 #: BaseVersion/templates/reporter/tabs/cart.php:59
 msgid "Coupon code"
+msgstr ""
+
+#. %s: comma-separated coupon codes
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1246
+#, php-format
+msgid "coupon(s) auto-applied: %s"
+msgstr ""
+
+#. %s: comma-separated coupon codes
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1241
+#, php-format
+msgid "coupon(s) disabled: %s"
 msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:116
@@ -1040,7 +1333,7 @@ msgstr ""
 msgid "deactivate"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:301
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:311
 msgid "Debug"
 msgstr ""
 
@@ -1078,6 +1371,10 @@ msgstr ""
 msgid "Describe settings of the rules list, talking about rules priority."
 msgstr ""
 
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:197
+msgid "Describe the discount you want"
+msgstr ""
+
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Help.php:114
 msgid ""
 "Detailed information about every rule sections: from Product filter to "
@@ -1092,23 +1389,23 @@ msgstr ""
 msgid "Difference between free and pro."
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:374
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:396
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:469
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:405
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:427
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:500
 #: BaseVersion/views/admin_page/tabs/options/external_coupons_behavior.php:27
 #: BaseVersion/views/admin_page/tabs/options/external_coupons_behavior.php:46
 msgid "Disable all if any of cart items updated"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:370
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:392
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:467
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:401
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:423
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:498
 #: BaseVersion/views/admin_page/tabs/options/external_coupons_behavior.php:23
 #: BaseVersion/views/admin_page/tabs/options/external_coupons_behavior.php:42
 msgid "Disable all if any rule applied"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:412
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:443
 msgid "Disable external coupons"
 msgstr ""
 
@@ -1118,7 +1415,7 @@ msgstr ""
 msgid "Disable rule if it runs longer than X seconds"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:445
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:476
 #: BaseVersion/views/admin_page/tabs/options/disable_shipping_calc_during_process.php:7
 #: BaseVersion/views/admin_page/tabs/options/disable_shipping_calc_during_process.php:12
 msgid "Disable shipping calculation"
@@ -1154,14 +1451,22 @@ msgstr ""
 msgid "discount name"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:259
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:278
 #: BaseVersion/views/admin_page/tabs/options/apply_discount_for_onsale_products.php:16
 msgid "Discount regular price"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:261
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:280
 #: BaseVersion/views/admin_page/tabs/options/apply_discount_for_onsale_products.php:19
 msgid "Discount sale price"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:566
+msgid "discount settings"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1655
+msgid "discounted item"
 msgstr ""
 
 #: BaseVersion/Includes/CustomizerExtensions/CustomizerExtensions.php:402
@@ -1188,6 +1493,12 @@ msgstr ""
 msgid "Display ranges as rows"
 msgstr ""
 
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:532
+#: BaseVersion/views/admin_page/tabs/options/ai_assistant_max_tokens.php:7
+#: BaseVersion/views/admin_page/tabs/options/ai_assistant_temperature.php:7
+msgid "Do not send"
+msgstr ""
+
 #: BaseVersion/Includes/PluginActions.php:53
 msgid "Docs"
 msgstr ""
@@ -1196,7 +1507,7 @@ msgstr ""
 msgid "Docs site"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:258
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:277
 #: BaseVersion/views/admin_page/tabs/options/apply_discount_for_onsale_products.php:14
 msgid "Don't apply discount if product is already on sale"
 msgstr ""
@@ -1206,7 +1517,7 @@ msgstr ""
 msgid "Don't change product price and show discount as coupon"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:414
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:445
 msgid "Don't disable"
 msgstr ""
 
@@ -1220,13 +1531,13 @@ msgstr ""
 msgid "Don't optimize the rules during importing"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:455
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:486
 #: BaseVersion/views/admin_page/tabs/options/dont_recalculate_cart_if_not_changed.php:7
 #: BaseVersion/views/admin_page/tabs/options/dont_recalculate_cart_if_not_changed.php:12
 msgid "Don't recalculate  cart if cart items don't have changed"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:450
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:481
 #: BaseVersion/views/admin_page/tabs/options/dont_recalculate_cart_on_page_load.php:7
 #: BaseVersion/views/admin_page/tabs/options/dont_recalculate_cart_on_page_load.php:12
 msgid "Don't recalculate cart on page load"
@@ -1234,6 +1545,10 @@ msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/tools/import_rule_csv.php:26
 msgid "Download sample CSV"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/Abilities.php:72
+msgid "Dynamic pricing rules"
 msgstr ""
 
 #: BaseVersion/Includes/AdminExtensions/AdminNotice.php:167
@@ -1246,6 +1561,11 @@ msgstr ""
 #: BaseVersion/views/admin_page/tabs/options/product_price_html.php:16
 #: BaseVersion/views/admin_page/tabs/options/message_after_add_free_product.php:16
 msgid "Enable"
+msgstr ""
+
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:239
+#: BaseVersion/views/admin_page/tabs/options/enable_ai_assistant.php:6
+msgid "Enable AI assistant"
 msgstr ""
 
 #: BaseVersion/Includes/AdminExtensions/AdminNotice.php:258
@@ -1279,6 +1599,7 @@ msgstr ""
 msgid "exclusive rules were turned off, it were running too slow."
 msgstr ""
 
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:206
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:89
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:91
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:96
@@ -1310,16 +1631,16 @@ msgstr ""
 msgid "Export settings"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:464
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:495
 #: BaseVersion/views/admin_page/tabs/options/external_coupons_behavior.php:9
 msgid "External coupons"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:359
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:390
 msgid "External coupons|Cart coupons"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:385
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:416
 msgid "External coupons|Product coupons"
 msgstr ""
 
@@ -1328,6 +1649,9 @@ msgid "FAQ"
 msgstr ""
 
 #: BaseVersion/Includes/Settings/OptionsInstaller.php:151
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1095
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1206
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1214
 #: BaseVersion/Includes/Core/Rule/CartAdjustment/CartAdjustmentsLoader.php:51
 msgid "Fee"
 msgstr ""
@@ -1357,7 +1681,7 @@ msgstr ""
 msgid "Filter by products"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:314
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:345
 #: BaseVersion/views/admin_page/tabs/options/process_product_strategy_after_use_price.php:15
 msgid "First matched"
 msgstr ""
@@ -1371,7 +1695,7 @@ msgstr ""
 msgid "First page"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage.php:246
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:305
 msgid "five star"
 msgstr ""
 
@@ -1454,6 +1778,14 @@ msgstr ""
 msgid "Force displaying variation price"
 msgstr ""
 
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1058
+msgid "free shipping"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1189
+msgid "free shipping unlocked"
+msgstr ""
+
 #: BaseVersion/templates/reporter/tabs/cart.php:134
 msgid "Free shipping!"
 msgstr ""
@@ -1477,7 +1809,7 @@ msgid "from"
 msgstr ""
 
 #: BaseVersion/Includes/Settings/OptionsInstaller.php:218
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:434
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:465
 msgid "From {{price}} {{price_suffix}}"
 msgstr ""
 
@@ -1489,6 +1821,11 @@ msgstr ""
 
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Help.php:78
 msgid "Getting started"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1440
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1527
+msgid "gift"
 msgstr ""
 
 #: BaseVersion/templates/reporter/tabs/base.php:17
@@ -1533,7 +1870,7 @@ msgstr ""
 msgid "Guide for supported tags"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:406
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:437
 msgid "Has the administrator visited the plugin review page"
 msgstr ""
 
@@ -1558,23 +1895,23 @@ msgstr ""
 msgid "Help"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:284
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:303
 #: BaseVersion/views/admin_page/tabs/options/hide_coupon_word_in_totals.php:7
 #: BaseVersion/views/admin_page/tabs/options/hide_coupon_word_in_totals.php:12
 msgid "Hide \"Coupon\" word in cart totals"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:245
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:264
 #: BaseVersion/views/admin_page/tabs/options/create_blank_rule.php:7
 #: BaseVersion/views/admin_page/tabs/options/create_blank_rule.php:12
 msgid "Hide rules wizard"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:487
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:518
 msgid "Highlight rows (on hover) and set qty on click"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:482
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:513
 msgid "Highlight selected range when qty changed"
 msgstr ""
 
@@ -1587,7 +1924,7 @@ msgstr ""
 msgid "How to add a new rule."
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:256
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:275
 #: BaseVersion/views/admin_page/tabs/options/apply_discount_for_onsale_products.php:8
 msgid "How to apply rules to a product that already has a sale price"
 msgstr ""
@@ -1604,11 +1941,11 @@ msgstr ""
 msgid "https://algolplus.com/"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:417
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:448
 msgid "If any of cart items updated"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:415
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:446
 msgid "If any rule applied"
 msgstr ""
 
@@ -1625,7 +1962,7 @@ msgid "If you leave this field empty, we will show default bulk description"
 msgstr ""
 
 #. Wdp rating link
-#: BaseVersion/Includes/AdminExtensions/AdminPage.php:244
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:303
 #, php-format
 msgid ""
 "If you like %1$s please leave us a %2$s rating. A huge thanks in advance!"
@@ -1661,7 +1998,7 @@ msgstr ""
 msgid "Imported Rule"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:312
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:343
 #: BaseVersion/views/admin_page/tabs/options/process_product_strategy_after_use_price.php:9
 msgid "In \"After matching condition\" mode - use product price from cart"
 msgstr ""
@@ -1724,6 +2061,10 @@ msgstr ""
 msgid "Is logged in"
 msgstr ""
 
+#: BaseVersion/views/admin_page/tabs/options/ai_assistant_temperature.php:37
+msgid "It does not take a temperature, so none is sent."
+msgstr ""
+
 #: BaseVersion/Includes/CustomizerExtensions/CustomizerExtensions.php:114
 #: BaseVersion/Includes/CustomizerExtensions/CustomizerExtensions.php:185
 msgid "Italic text"
@@ -1749,7 +2090,7 @@ msgstr ""
 msgid "Label"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:318
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:349
 #: BaseVersion/views/admin_page/tabs/options/process_product_strategy_after_use_price.php:19
 msgid "Last matched"
 msgstr ""
@@ -1772,6 +2113,14 @@ msgstr ""
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:543
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:598
 msgid "Limits"
+msgstr ""
+
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:200
+msgid "Loading…"
+msgstr ""
+
+#: BaseVersion/views/admin_page/tabs/options/ai_assistant_temperature.php:30
+msgid "Lower values make the drafts more predictable."
 msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:181
@@ -1818,6 +2167,10 @@ msgstr ""
 msgid "Max usage"
 msgstr ""
 
+#: BaseVersion/Includes/AdminExtensions/Ajax.php:790
+msgid "Message is empty"
+msgstr ""
+
 #: BaseVersion/views/admin_page/tabs/tools/migration_rules.php:25
 #: BaseVersion/views/admin_page/tabs/tools/migration_rules.php:37
 msgid "Migrate"
@@ -1837,6 +2190,16 @@ msgstr ""
 
 #: BaseVersion/Includes/CustomizerExtensions/CustomizerExtensions.php:718
 msgid "Mini Cart"
+msgstr ""
+
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:208
+msgid "Minimize"
+msgstr ""
+
+#. %s: AI provider and model, e.g. "openai/gpt-5"
+#: BaseVersion/views/admin_page/tabs/options/ai_assistant_temperature.php:35
+#, php-format
+msgid "Model in use: %s."
 msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/templates/wdp-product-exclude.php:29
@@ -1892,7 +2255,7 @@ msgstr ""
 msgid "More details about Tools tab."
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:326
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:357
 #: BaseVersion/views/admin_page/tabs/options/process_product_strategy_after_use_price.php:27
 msgid "Most expensive"
 msgstr ""
@@ -1915,6 +2278,10 @@ msgstr ""
 msgid "Need more settings? Go to PRO"
 msgstr ""
 
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:209
+msgid "New rule"
+msgstr ""
+
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Paginator.php:122
 msgid "Next page"
 msgstr ""
@@ -1923,12 +2290,31 @@ msgstr ""
 msgid "No"
 msgstr ""
 
+#. 1: URL of the Settings -> Connectors page, 2: URL of the MCP server plugins search on wordpress.org
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:214
+#, php-format
+msgid ""
+"No AI provider is configured yet. Connect one under <a href=\"%1$s\">"
+"Settings → Connectors</a>.\n"
+"\n"
+"You can configure MCP access too. Please install one of <a href=\"%2$s\">"
+"these plugins</a>."
+msgstr ""
+
 #: BaseVersion/templates/reporter/tabs/base.php:23
 msgid "No changes!"
 msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/templates.php:552
 msgid "No filters"
+msgstr ""
+
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:202
+msgid "No messages yet. Ask something about your pricing rules."
+msgstr ""
+
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:203
+msgid "No messages yet. Ask where a setting is or what it does."
 msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/options.php:57
@@ -2030,6 +2416,10 @@ msgstr ""
 msgid "only selected"
 msgstr ""
 
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:218
+msgid "Open the Rules tab"
+msgstr ""
+
 #: BaseVersion/Includes/CustomizerExtensions/CustomizerExtensions.php:236
 #: BaseVersion/Includes/CustomizerExtensions/CustomizerExtensions.php:487
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Tools.php:62
@@ -2042,7 +2432,7 @@ msgstr ""
 msgid "Or import JSON backup file:"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:270
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:272
 msgid "Order"
 msgstr ""
 
@@ -2075,6 +2465,10 @@ msgstr ""
 msgid ""
 "Paste text into this field to import settings into the current WordPress "
 "install."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1295
+msgid "payment method(s) hidden"
 msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:185
@@ -2134,9 +2528,19 @@ msgstr ""
 msgid "Price"
 msgstr ""
 
+#. %s: fixed price
+#: BaseVersion/Includes/Ai/RuleBuilder.php:2461
+#, php-format
+msgid "price set to %s"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/Abilities.php:73
+msgid "Pricing and discount rules of Advanced Dynamic Pricing for WooCommerce."
+msgstr ""
+
 #: BaseVersion/views/admin_page/admin_page.php:25
-#: BaseVersion/Includes/AdminExtensions/AdminPage.php:73
-#: BaseVersion/Includes/AdminExtensions/AdminPage.php:74
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:75
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:76
 #: BaseVersion/Includes/AdminExtensions/WcProductPageExtensions.php:70
 msgid "Pricing Rules"
 msgstr ""
@@ -2276,6 +2680,10 @@ msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:574
 msgid "Product set"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:693
+msgid "product set settings"
 msgstr ""
 
 #: BaseVersion/Includes/Core/Rule/CartCondition/Impl/ProductSKUAll.php:22
@@ -2456,7 +2864,7 @@ msgstr ""
 msgid "Read short guide"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:477
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:508
 msgid "Read-only quantity for gifts"
 msgstr ""
 
@@ -2478,7 +2886,11 @@ msgstr ""
 msgid "Remove rule?"
 msgstr ""
 
-#: BaseVersion/Includes/CartProcessor/CartProcessor.php:1261
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:210
+msgid "Remove this rule from the conversation"
+msgstr ""
+
+#: BaseVersion/Includes/CartProcessor/CartProcessor.php:1285
 msgid "Removed {{qty}} free {{product_name}}"
 msgstr ""
 
@@ -2492,12 +2904,12 @@ msgid "Replace price with lowest bulk price"
 msgstr ""
 
 #: BaseVersion/Includes/Settings/OptionsInstaller.php:214
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:430
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:461
 msgid "Replace price with lowest bulk price|Enable"
 msgstr ""
 
 #: BaseVersion/Includes/Settings/OptionsInstaller.php:219
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:435
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:466
 msgid "Replace price with lowest bulk price|Output template"
 msgstr ""
 
@@ -2534,6 +2946,10 @@ msgstr ""
 msgid "Role Discount"
 msgstr ""
 
+#: BaseVersion/Includes/Ai/RuleBuilder.php:920
+msgid "role discount settings"
+msgstr ""
+
 #: BaseVersion/Includes/Helpers/Helpers.php:585
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:533
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:578
@@ -2542,6 +2958,10 @@ msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/templates/wdp-sortable-blocks.php:13
 msgid "Role discounts and bulk discounts applied"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1001
+msgid "role-restricted bulk pricing settings"
 msgstr ""
 
 #: BaseVersion/Includes/ImportExport/ImporterCSV.php:223
@@ -2574,7 +2994,7 @@ msgstr ""
 
 #: BaseVersion/templates/reporter/main.php:24
 #: BaseVersion/Includes/Debug/DebugBar.php:69
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:277
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:279
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:97
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Tools.php:63
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Tools.php:488
@@ -2738,6 +3158,10 @@ msgstr ""
 msgid "Sellers"
 msgstr ""
 
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:199
+msgid "Send"
+msgstr ""
+
 #: BaseVersion/views/admin_page/tabs/rules/templates/wdp-sortable-blocks.php:17
 msgid "Sequentially"
 msgstr ""
@@ -2768,28 +3192,40 @@ msgstr ""
 msgid "Shipping"
 msgstr ""
 
+#. %s: shipping method name
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1265
+#, php-format
+msgid "shipping adjustment on \"%s\""
+msgstr ""
+
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:457
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:500
 msgid "Shipping Country"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:353
+#. %s: shipping method name
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1278
+#, php-format
+msgid "shipping method \"%s\" hidden"
+msgstr ""
+
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:384
 msgid "Show Amount saved in in the order backend"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:337
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:368
 msgid "Show Amount saved in the cart"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:342
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:373
 msgid "Show Amount saved in the mini cart"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:347
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:378
 msgid "Show Amount saved on the checkout page"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:440
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:471
 #: BaseVersion/views/admin_page/tabs/options/req_variations_for_optimization_at_shop.php:7
 #: BaseVersion/views/admin_page/tabs/options/req_variations_for_optimization_at_shop.php:17
 msgid "Show approximate price range if product has X variations or more"
@@ -2813,7 +3249,7 @@ msgstr ""
 msgid "Show bulk table regardless of conditions"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:251
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:270
 #: BaseVersion/views/admin_page/tabs/options/show_debug_bar.php:8
 #: BaseVersion/views/admin_page/tabs/options/show_debug_bar.php:16
 msgid "Show debug panel at bottom of the page"
@@ -2890,6 +3326,10 @@ msgstr ""
 msgid "Show striked subtotal in cart totals"
 msgstr ""
 
+#: BaseVersion/views/admin_page/tabs/options/enable_ai_assistant.php:13
+msgid "Show the \"AI assistant\" tab and its chat on the plugin pages"
+msgstr ""
+
 #: BaseVersion/Includes/Settings/OptionsInstaller.php:36
 #: BaseVersion/views/admin_page/tabs/options/show_unmodified_price_if_discounts_with_coupon.php:10
 #: BaseVersion/views/admin_page/tabs/options/show_unmodified_price_if_discounts_with_coupon.php:14
@@ -2911,23 +3351,27 @@ msgstr ""
 msgid "SKUs"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/Ajax.php:206
+#: BaseVersion/Includes/AdminExtensions/Ajax.php:216
 #: BaseVersion/Includes/AdminExtensions/AdminPage/AdminPageFilterTitles.php:318
 msgid "Slug"
 msgstr ""
 
-#: BaseVersion/Includes/CartProcessor/CartCouponsProcessor.php:707
-#: BaseVersion/Includes/CartProcessor/CartCouponsProcessor.php:869
-#: BaseVersion/Includes/CartProcessor/CartCouponsProcessorMerge.php:586
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:205
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: BaseVersion/Includes/CartProcessor/CartCouponsProcessor.php:708
+#: BaseVersion/Includes/CartProcessor/CartCouponsProcessor.php:870
 msgid "Sorry, coupons are disabled for these products."
 msgstr ""
 
-#: BaseVersion/Includes/CartProcessor/CartCouponsProcessor.php:545
-#: BaseVersion/Includes/CartProcessor/CartCouponsProcessor.php:551
-#: BaseVersion/Includes/CartProcessor/CartCouponsProcessorMerge.php:537
-#: BaseVersion/Includes/CartProcessor/CartCouponsProcessorMerge.php:548
-#: BaseVersion/Includes/CartProcessor/CartCouponsProcessorMerge.php:602
-#: BaseVersion/Includes/CartProcessor/CartCouponsProcessorMerge.php:620
+#: BaseVersion/Includes/Ai/RuleAssistant.php:179
+msgid ""
+"Sorry, I couldn't put together a draft for that - could you rephrase or give "
+"a bit more detail?"
+msgstr ""
+
+#: BaseVersion/Includes/WC/Utils.php:86
 msgid "Sorry, this coupon is not applicable to cart."
 msgstr ""
 
@@ -3005,7 +3449,7 @@ msgstr ""
 msgid "Support"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:460
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:491
 #: BaseVersion/views/admin_page/tabs/options/support_persistence_rules.php:7
 #: BaseVersion/views/admin_page/tabs/options/support_persistence_rules.php:17
 msgid "Support Product only rules"
@@ -3023,13 +3467,13 @@ msgstr ""
 msgid "Support shortcode [adp_products_on_sale]"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:239
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:258
 #: BaseVersion/views/admin_page/tabs/options/suppress_other_pricing_plugins.php:7
 #: BaseVersion/views/admin_page/tabs/options/suppress_other_pricing_plugins.php:12
 msgid "Suppress other pricing plugins in frontend"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:290
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:300
 msgid "System"
 msgstr ""
 
@@ -3041,6 +3485,10 @@ msgstr ""
 #: BaseVersion/views/admin_page/tabs/rules/templates.php:170
 #: BaseVersion/views/admin_page/tabs/rules/templates.php:277
 msgid "Tags"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1188
+msgid "tax exempt"
 msgstr ""
 
 #: BaseVersion/Includes/CustomizerExtensions/CustomizerExtensions.php:128
@@ -3057,12 +3505,34 @@ msgstr ""
 msgid "Text higlight color"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage.php:249
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:308
 msgid "Thank you for selling with Advanced Dynamic Pricing for WooCommerce."
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage.php:246
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:305
 msgid "Thanks!"
+msgstr ""
+
+#. %s: short name of the Pro-only feature the draft would have needed, e.g. "a Product set deal"
+#: BaseVersion/Includes/Ai/RuleAssistant.php:159
+#, php-format
+msgid ""
+"That needs %s, which requires the Pro version of this plugin. Upgrading "
+"would unlock it."
+msgstr ""
+
+#: BaseVersion/Includes/AdminExtensions/Ajax.php:781
+msgid "The AI assistant is turned off in Settings → AI Assistant."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleAssistant.php:355
+msgid ""
+"The AI provider is not responding right now (its list of models could not be "
+"loaded). Please try again in a minute."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleAssistant.php:379
+msgid "The AI returned an empty response - please try again."
 msgstr ""
 
 #: BaseVersion/Includes/AdminExtensions/AdminNotice.php:165
@@ -3073,11 +3543,25 @@ msgstr ""
 msgid "The exclusive rule was turned off, it was running too slow."
 msgstr ""
 
+#: BaseVersion/views/admin_page/tabs/options/ai_assistant_max_tokens.php:29
+msgid ""
+"The longest answer the model may write. Too low a limit can leave the answer "
+"empty."
+msgstr ""
+
+#: BaseVersion/views/admin_page/tabs/options/ai_assistant_max_tokens.php:32
+msgid "The model in use does not take this limit, so none is sent."
+msgstr ""
+
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:54
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:59
 msgid ""
 "The sale will start at 00:00:00 of \"From\" date and end at 23:59:59 of "
 "\"To\" date."
+msgstr ""
+
+#: BaseVersion/Includes/AdminExtensions/AdminPage.php:204
+msgid "Thinking…"
 msgstr ""
 
 #. phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.WP.I18n.MissingTranslatorsComment
@@ -3148,8 +3632,21 @@ msgstr ""
 msgid "Total weight"
 msgstr ""
 
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1394
+msgid "trigger"
+msgstr ""
+
 #: BaseVersion/Includes/Helpers/Helpers.php:289
 msgid "Tuesday"
+msgstr ""
+
+#. 1: documentation URL, 2: support URL
+#: BaseVersion/Includes/Ai/RuleAssistant.php:236
+#, php-format
+msgid ""
+"Unable to create the rule. Please consult the <a href=\"%1$s\">"
+"documentation</a> or contact <a href=\"%2$s\">support</a>, providing the "
+"exact prompt for which the rule could not be created."
 msgstr ""
 
 #: BaseVersion/Includes/ImportExport/ImporterCSV.php:119
@@ -3178,6 +3675,129 @@ msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/tools/import_rule_csv.php:38
 msgid "Update rules having same product filter, otherwise add new rule"
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1687
+msgid ""
+"Updated the BOGO discount rule. Review the changes below and click Save to "
+"apply them."
+msgstr ""
+
+#. 1: discount description (e.g. "50% off"), 2: item name
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1683
+#, php-format
+msgid ""
+"Updated the BOGO discount rule: %1$s \"%2$s\" with the qualifying purchase. "
+"Review the changes below and click Save to apply them."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1549
+msgid ""
+"Updated the BOGO rule. Review the changes below and click Save to apply them."
+msgstr ""
+
+#. %s: gift product name
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1546
+#, php-format
+msgid ""
+"Updated the BOGO rule: free \"%s\" with the qualifying purchase. Review the "
+"changes below and click Save to apply them."
+msgstr ""
+
+#. %s: target name
+#: BaseVersion/Includes/Ai/RuleBuilder.php:775
+#, php-format
+msgid ""
+"Updated the bulk pricing rule for \"%s\". Review the changes below and click "
+"Save to apply them."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:778
+msgid ""
+"Updated the bulk pricing rule. Review the changes below and click Save to "
+"apply them."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1798
+msgid ""
+"Updated the bundle. Review the changes below and click Save to apply them."
+msgstr ""
+
+#. %s: adjustment description, e.g. "10% fee"
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1324
+#, php-format
+msgid ""
+"Updated the cart adjustment: %s. Review the changes below and click Save to "
+"apply them."
+msgstr ""
+
+#. %s: discount description, e.g. "10% off the cart"
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1112
+#, php-format
+msgid ""
+"Updated the cart discount: %s. Review the changes below and click Save to "
+"apply them."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1916
+msgid ""
+"Updated the combo deal. Review the changes below and click Save to apply "
+"them."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1459
+msgid ""
+"Updated the gift rule. Review the changes below and click Save to apply them."
+msgstr ""
+
+#. %s: gift product name
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1456
+#, php-format
+msgid ""
+"Updated the gift rule: free \"%s\". Review the changes below and click Save "
+"to apply them."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:928
+msgid ""
+"Updated the role discount. Review the changes below and click Save to apply "
+"them."
+msgstr ""
+
+#. %s: target name
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1011
+#, php-format
+msgid ""
+"Updated the role-restricted bulk pricing rule for \"%s\". Review the changes "
+"below and click Save to apply them."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:1014
+msgid ""
+"Updated the role-restricted bulk pricing rule. Review the changes below and "
+"click Save to apply them."
+msgstr ""
+
+#: BaseVersion/Includes/Ai/RuleBuilder.php:580
+#: BaseVersion/Includes/Ai/RuleBuilder.php:715
+msgid ""
+"Updated the rule. Review the changes below and click Save to apply them."
+msgstr ""
+
+#. 1: discount description (e.g. "10% off"), 2: target name
+#: BaseVersion/Includes/Ai/RuleBuilder.php:576
+#, php-format
+msgid ""
+"Updated the rule: %1$s \"%2$s\". Review the changes below and click Save to "
+"apply them."
+msgstr ""
+
+#. 1: set size, 2: target name, 3: discount description (e.g. "33.33% off")
+#: BaseVersion/Includes/Ai/RuleBuilder.php:710
+#, php-format
+msgid ""
+"Updated the rule: a set of %1$d \"%2$s\" for %3$s. Review the changes below "
+"and click Save to apply them."
 msgstr ""
 
 #: BaseVersion/Includes/PluginActions.php:75
@@ -3237,12 +3857,12 @@ msgstr ""
 msgid "View most active rules, discounted products and etc"
 msgstr ""
 
-#: BaseVersion/Includes/CartProcessor/CartCouponsProcessor.php:371
-#: BaseVersion/Includes/CartProcessor/CartCouponsProcessorMerge.php:444
+#: BaseVersion/Includes/CartProcessor/CartCouponsProcessor.php:372
+#: BaseVersion/Includes/CartProcessor/CartCouponsProcessorMerge.php:449
 msgid "WDP Coupon"
 msgstr ""
 
-#: BaseVersion/Includes/CartProcessor/CartCouponsProcessor.php:396
+#: BaseVersion/Includes/CartProcessor/CartCouponsProcessor.php:397
 msgid "WDP Coupon (exact item application)"
 msgstr ""
 
@@ -3276,7 +3896,7 @@ msgstr ""
 msgid "weight to"
 msgstr ""
 
-#: BaseVersion/Includes/Settings/OptionsInstaller.php:296
+#: BaseVersion/Includes/Settings/OptionsInstaller.php:327
 #: BaseVersion/views/admin_page/tabs/options/process_product_strategy.php:9
 msgid "When the striked price should be shown"
 msgstr ""
@@ -3321,6 +3941,10 @@ msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/options/show_matched_bulk_table.php:26
 msgid "You can use shortcode [adp_product_bulk_rules_table] too"
+msgstr ""
+
+#: BaseVersion/Includes/AdminExtensions/Ajax.php:94
+msgid "You do not have permission."
 msgstr ""
 
 #. Message about the deletion of an automatically added product

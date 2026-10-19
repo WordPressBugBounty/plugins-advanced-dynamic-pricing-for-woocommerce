@@ -133,7 +133,7 @@ class CartItemConverter
                     $facade->setQty($item->getQty() * $cartItem->getQty());
                 }
             } else {
-                $facade->getProduct()->set_price(0.0);
+                $facade->setNewPrice(0.0);
             }
 
             return $facade;

@@ -234,6 +234,25 @@ class OptionsInstaller
                 __('Apply pricing rules while doing REST API', 'advanced-dynamic-pricing-for-woocommerce')
             ),
             $builder::boolean(
+                'enable_ai_assistant',
+                true,
+                __('Enable AI assistant', 'advanced-dynamic-pricing-for-woocommerce')
+            ),
+            self::aiAssistantChoice(
+                $builder,
+                'ai_assistant_temperature',
+                __('AI assistant: temperature', 'advanced-dynamic-pricing-for-woocommerce'),
+                __('Auto (0.2 if the model takes it)', 'advanced-dynamic-pricing-for-woocommerce'),
+                array('0', '0.2', '0.5', '0.8', '1')
+            ),
+            self::aiAssistantChoice(
+                $builder,
+                'ai_assistant_max_tokens',
+                __('AI assistant: max tokens', 'advanced-dynamic-pricing-for-woocommerce'),
+                __('Auto (2500 if the model takes it)', 'advanced-dynamic-pricing-for-woocommerce'),
+                array('1000', '2500', '4000', '8000')
+            ),
+            $builder::boolean(
                 'suppress_other_pricing_plugins',
                 false,
                 __('Suppress other pricing plugins in frontend', 'advanced-dynamic-pricing-for-woocommerce')
@@ -282,6 +301,18 @@ class OptionsInstaller
                 'hide_coupon_word_in_totals',
                 false,
                 __('Hide "Coupon" word in cart totals', 'advanced-dynamic-pricing-for-woocommerce')
+            ),
+
+            $builder::htmlText(
+                'cart_message_when_wc_coupon_removed',
+                "",
+                __('Cart message when WooCommerce coupon removed', 'advanced-dynamic-pricing-for-woocommerce')
+            ),
+
+            $builder::htmlText(
+                'cart_message_when_wc_coupon_cant_apply',
+                "",
+                __('Cart message when WooCommerce coupon can\'t be applied', 'advanced-dynamic-pricing-for-woocommerce')
             ),
 
             $builder::boolean(
@@ -488,5 +519,22 @@ class OptionsInstaller
             )
         );
 
+    }
+
+    /**
+     * "auto", "off" and a few numbers. The numbers are added as strings: as array keys they would
+     * turn into integers, and the submitted value (a string) would then not match any of them.
+     */
+    private static function aiAssistantChoice($builder, $id, $title, $autoTitle, $numbers)
+    {
+        $option = $builder::selective($id, $title, array(
+            'auto' => $autoTitle,
+            'off'  => __('Do not send', 'advanced-dynamic-pricing-for-woocommerce'),
+        ), 'auto');
+        foreach ($numbers as $number) {
+            $option->addSelection((string)$number, (string)$number);
+        }
+
+        return $option;
     }
 }

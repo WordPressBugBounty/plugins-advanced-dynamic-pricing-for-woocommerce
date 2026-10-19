@@ -6,6 +6,7 @@ use ADP\BaseVersion\Includes\Database\Models\Order;
 use ADP\BaseVersion\Includes\Database\Models\OrderItem;
 use ADP\BaseVersion\Includes\Database\Models\Rule;
 use ADP\BaseVersion\Includes\Database\Models\PersistentRuleCache;
+use ADP\BaseVersion\Includes\Database\Models\ChatMessage;
 use ADP\BaseVersion\Includes\Database\Repository\ThemeModificationsRepository;
 use ADP\BaseVersion\Includes\Settings\StoreStrategy;
 
@@ -19,6 +20,7 @@ class Database
         Order::createTable();
         OrderItem::createTable();
         PersistentRuleCache::createTable();
+        ChatMessage::createTable();
     }
 
     public static function deleteDatabase()
@@ -27,6 +29,7 @@ class Database
         Order::deleteTable();
         OrderItem::deleteTable();
         PersistentRuleCache::deleteTable();
+        ChatMessage::deleteTable();
         (new ThemeModificationsRepository())->drop();
         (new StoreStrategy())->drop();
     }

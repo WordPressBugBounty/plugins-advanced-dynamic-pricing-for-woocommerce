@@ -120,6 +120,11 @@ abstract class BaseRule
     /**
      * @var string
      */
+    protected $messageNoticeCouponNotApply;
+
+    /**
+     * @var string
+     */
     protected $saleBadge;
 
     /**
@@ -583,6 +588,22 @@ abstract class BaseRule
      */
     public function getMessageNoticeDiscount(){
         return $this->messageNoticeDiscount;
+    }
+
+    /**
+     * @param string $message
+     */
+    public function setMessageNoticeCouponNotApply($message)
+    {
+        $this->messageNoticeCouponNotApply = is_string($message) ? esc_html($message) : "";
+    }
+
+    /**
+     * @return string
+     */
+    public function getMessageNoticeCouponNotApply()
+    {
+        return $this->messageNoticeCouponNotApply;
     }
 
     /**

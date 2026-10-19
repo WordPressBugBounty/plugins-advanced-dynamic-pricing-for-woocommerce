@@ -2,6 +2,7 @@
 
 namespace ADP\BaseVersion\Includes\WC;
 
+use ADP\BaseVersion\Includes\Cache\CacheHelper;
 use ADP\BaseVersion\Includes\Functions;
 use ADP\Factory;
 
@@ -65,6 +66,61 @@ class Utils
             }
         }
         wc_set_notices($newNotices);
+    }
+
+    /**
+     * @param string $couponCode
+     *
+     * @return string
+     */
+    public static function getCouponNotApplicableMessage($couponCode)
+    {
+        $couponCode = wc_format_coupon_code($couponCode);
+
+        foreach (CacheHelper::loadActiveRules()->getRules() as $rule) {
+            if ($rule->getActivationCouponCode() === $couponCode && $rule->getMessageNoticeCouponNotApply()) {
+                return $rule->getMessageNoticeCouponNotApply();
+            }
+        }
+
+        return esc_html__('Sorry, this coupon is not applicable to cart.', 'advanced-dynamic-pricing-for-woocommerce');
+    }
+
+    /**
+     * @param string $couponCode
+     *
+     * @return string
+     */
+    public static function getWcCouponRemovedMessage($couponCode)
+    {
+        $template = trim(html_entity_decode((string)adp_context()->getOption('cart_message_when_wc_coupon_removed'), ENT_QUOTES));
+
+        if ($template === "") {
+            //phpcs:ignore WordPress.WP.I18n
+            $template = __('Sorry, it seems the coupon "%s" is invalid - it has now been removed from your order.', 'woocommerce');
+        }
+
+        return str_replace('%s', esc_html($couponCode), $template);
+    }
+
+    /**
+     * @param string $couponCode
+     *
+     * @return string
+     */
+    public static function getWcCouponCantApplyMessage($couponCode)
+    {
+        $template = trim(html_entity_decode(
+            (string)adp_context()->getOption('cart_message_when_wc_coupon_cant_apply'),
+            ENT_QUOTES
+        ));
+
+        if ($template === "") {
+            /* translators: %s: coupon code */
+            $template = __('Sorry, coupon "%s" is not applicable to selected products.', 'woocommerce');
+        }
+
+        return str_replace('%s', esc_html($couponCode), $template);
     }
 
     public static function addPersistentProductsToSaleQuery() {

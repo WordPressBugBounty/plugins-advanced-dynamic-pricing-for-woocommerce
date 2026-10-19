@@ -505,7 +505,7 @@ class Rules implements AdminTabInterface
             'paged' => $paged,
             'security' => wp_create_nonce(Ajax::SECURITY_ACTION),
             'security_query_arg' => Ajax::SECURITY_QUERY_ARG,
-            'activation_link_pattern' => ""
+            'activation_link_pattern' => "",
         );
         //phpcs:enable WordPress.Security.NonceVerification.Recommended
     }

@@ -75,6 +75,12 @@ defined('ABSPATH') or exit;
                    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                    echo $tab_key; ?>"><?php echo esc_html($tab_handler::getTitle()); ?></a>
             <?php endforeach; ?>
+            <?php if (adp_context()->getOption('enable_ai_assistant', true)): ?>
+            <a class="nav-tab wdp-ai-chat-nav-tab"
+               href="admin.php?page=wdp_settings&tab=rules&wdp_open_ai_chat=1">
+                <?php esc_html_e('AI assistant', 'advanced-dynamic-pricing-for-woocommerce'); ?>
+            </a>
+            <?php endif; ?>
         </span>
     </h2>
 

@@ -139,8 +139,9 @@ class SomewhereWarmBundlesCmp extends AbstractContainerCompatibility
         $bundledProduct = $facade->getProduct();
         $this->probablySetBundledItem($bundledProduct, $facade);
 
-        if ( isset($bundledProduct->bundled_cart_item) ) {
-            $childItemPrice = floatval($bundledProduct->bundled_cart_item->get_price());
+        $bundledCartItem = $this->getBundledCartItem($bundledProduct);
+        if ( $bundledCartItem !== null ) {
+            $childItemPrice = floatval($bundledCartItem->get_price());
         } else {
             $childItemPrice = floatval($bundledProduct->get_price());
         }
@@ -202,10 +203,10 @@ class SomewhereWarmBundlesCmp extends AbstractContainerCompatibility
         $product = $facade->getProduct();
         $this->probablySetBundledItem($product, $facade);
 
-        if (!(isset($product->bundled_cart_item) && $product->bundled_cart_item instanceof \WC_Bundled_Item)) {
+        $item = $this->getBundledCartItem($product);
+        if (!($item instanceof \WC_Bundled_Item)) {
             return false;
         }
-        $item = $product->bundled_cart_item;
 
         return $item->is_priced_individually();
     }
@@ -236,7 +237,43 @@ class SomewhereWarmBundlesCmp extends AbstractContainerCompatibility
     public function probablySetBundledItem(&$product, $facade) {
         $data = $facade->getThirdPartyData();
         if($product AND !empty($data['bundled_item_id']) AND $child = wc_pb_get_bundled_item($data['bundled_item_id']) )
-            $product->bundled_cart_item = $child;
+            $this->setBundledCartItem($product, $child);
+    }
+
+    /**
+     * WC_Product doesn't declare a "bundled_cart_item" property, so writing it directly
+     * as $product->bundled_cart_item = ... creates a dynamic property, which is deprecated
+     * since PHP 8.2. Store it in the already-declared WC_Data::$changes array instead,
+     * same approach used elsewhere in this plugin (e.g. ProductExtension::setCustomPrice).
+     *
+     * @param \WC_Product $product
+     * @param \WC_Bundled_Item $bundledItem
+     */
+    private function setBundledCartItem(\WC_Product $product, \WC_Bundled_Item $bundledItem)
+    {
+        try {
+            $reflection = new \ReflectionClass($product);
+            $property = $reflection->getProperty('changes');
+            if (\PHP_VERSION_ID < 80100) {
+                $property->setAccessible(true);
+            }
+            $changes = $product->get_changes();
+            $changes['bundled_cart_item'] = $bundledItem;
+            $property->setValue($product, $changes);
+        } catch (\ReflectionException $exception) {
+            // no-op: fall back to no bundled item being available
+        }
+    }
+
+    /**
+     * @param \WC_Product $product
+     * @return \WC_Bundled_Item|null
+     */
+    private function getBundledCartItem(\WC_Product $product)
+    {
+        $changes = $product->get_changes();
+
+        return $changes['bundled_cart_item'] ?? null;
     }
 
     public function adaptContainerCartItem(

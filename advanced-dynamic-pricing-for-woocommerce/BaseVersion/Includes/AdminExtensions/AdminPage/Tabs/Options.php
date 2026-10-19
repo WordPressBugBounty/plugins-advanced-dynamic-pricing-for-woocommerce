@@ -257,7 +257,9 @@ class Options implements AdminTabInterface
                 'doc_link'  => 'https://docs.algolplus.com/advanced-dynamic-pricing/settings-algol-pricing/coupons-3/',
 				'templates' => array(
 					5  => "external_coupons_behavior",
-					7 => "individual_wc_coupon_suppress_coupons",
+					8  => "cart_message_when_wc_coupon_removed",
+					10  => "cart_message_when_wc_coupon_cant_apply",
+					12 => "individual_wc_coupon_suppress_coupons",
 					15 => "hide_coupon_word_in_totals",
 				),
 			),
@@ -284,6 +286,14 @@ class Options implements AdminTabInterface
 					"support_shortcode_products_on_sale",
 					"support_shortcode_products_bogo",
 					300 => "create_blank_rule"
+				),
+			),
+			"ai_assistant"    => array(
+				'title'     => __("AI Assistant", 'advanced-dynamic-pricing-for-woocommerce'),
+				'templates' => array(
+					"enable_ai_assistant",
+					"ai_assistant_temperature",
+					"ai_assistant_max_tokens",
 				),
 			),
 			"system"          => array(

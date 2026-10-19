@@ -13,6 +13,7 @@ use ADP\BaseVersion\Includes\Core\Cart\CouponsAdjustment;
 use ADP\BaseVersion\Includes\Core\Cart\DisableAllWcCouponsCart;
 use ADP\BaseVersion\Includes\Core\Cart\DisableWcCouponsCart;
 use ADP\BaseVersion\Includes\WC\PriceFunctions;
+use ADP\BaseVersion\Includes\WC\Utils as WcUtils;
 use ADP\BaseVersion\Includes\WC\WcCartItemFacade;
 use ADP\BaseVersion\Includes\WC\WcCouponFacade;
 use ADP\BaseVersion\Includes\WC\WcCustomerSessionFacade;
@@ -542,13 +543,13 @@ class CartCouponsProcessor implements ICartCouponsProcessor
 
         if ($this->disableAllWcCoupons === true && ! in_array($coupon->get_code(), $customAdpCoupons, true)) {
             throw new \Exception(
-                esc_html__('Sorry, this coupon is not applicable to cart.', 'advanced-dynamic-pricing-for-woocommerce')
+                esc_html( WcUtils::getCouponNotApplicableMessage($coupon->get_code()) )
             );
         }
 
         if (in_array($coupon->get_code(), $this->disabledWcCoupons, true)) {
             throw new \Exception(
-                esc_html__('Sorry, this coupon is not applicable to cart.', 'advanced-dynamic-pricing-for-woocommerce')
+                esc_html( WcUtils::getCouponNotApplicableMessage($coupon->get_code()) )
             );
         }
 

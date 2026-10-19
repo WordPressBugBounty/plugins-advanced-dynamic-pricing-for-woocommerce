@@ -116,7 +116,7 @@ if (!class_exists('ADP_WCS_ATT_Product_Data_Wrapper')) {
                 $data = array();
             $data[$key] = $value;
             if (method_exists($product, 'update_meta_data')) {
-                $product->add_meta_data(self::$key, $data);
+                $product->update_meta_data(self::$key, $data);
             }
         }
 
@@ -126,7 +126,7 @@ if (!class_exists('ADP_WCS_ATT_Product_Data_Wrapper')) {
                 $data = array();
             unset( $data[$key] );
             if (method_exists($product, 'update_meta_data')) {
-                $product->add_meta_data(self::$key, $data);
+                $product->update_meta_data(self::$key, $data);
             }
             return false;
         }

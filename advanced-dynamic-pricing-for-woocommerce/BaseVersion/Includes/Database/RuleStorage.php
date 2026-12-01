@@ -7,6 +7,7 @@ use ADP\BaseVersion\Includes\Compatibility\PriceBasedOnCountryCmp;
 use ADP\BaseVersion\Includes\Compatibility\Wpml\WpmlCmp;
 use ADP\BaseVersion\Includes\Context;
 use ADP\BaseVersion\Includes\Core\Rule\CartAdjustment\CartAdjustmentsLoader;
+use ADP\BaseVersion\Includes\Core\Rule\CartAdjustment\Interfaces\FeeCartAdj;
 use ADP\BaseVersion\Includes\Core\Rule\CartCondition\ConditionsLoader;
 use ADP\BaseVersion\Includes\Core\Rule\Enums\ProductAdjustmentSplitDiscount;
 use ADP\BaseVersion\Includes\Core\Rule\Internationalization\RuleTranslator;
@@ -133,6 +134,9 @@ class RuleStorage
          * @var Models\Rule $row
          */
         foreach ($rows as $row) {
+            $sourceRow = $row;
+            WpmlCmp::registerRuleStrings($row->id, $row);
+            $row = WpmlCmp::translateRuleMessages($row);
             $filters = isset($row->filters) ? $row->filters : array();
             $filter  = reset($filters);
 
@@ -191,7 +195,7 @@ class RuleStorage
 
             $rule->setBlocks($row->additional['blocks'] ?? []);
 
-            $rules[$rule->getId()] = apply_filters('adp_rule_loaded', $rule, $row->getData());
+            $rules[$rule->getId()] = apply_filters('adp_rule_loaded', $rule, $sourceRow->getData());
         }
 
         return new RulesCollection($rules);
@@ -207,6 +211,9 @@ class RuleStorage
         $rules = array();
 
         foreach ($rows as $row) {
+            $sourceRow = $row;
+            WpmlCmp::registerRuleStrings($row->id, $row);
+            $row = WpmlCmp::translateRuleMessages($row);
             $rule = $this->buildPersistentRule($row);
 
             $implodeRecursive = function ($item) use (&$implodeRecursive) {
@@ -239,7 +246,7 @@ class RuleStorage
             }
             $rule->setCurrency($this->context->currencyController->getCurrentCurrency());
 
-            $rules[] = apply_filters('adp_rule_loaded', $rule, $row);
+            $rules[] = apply_filters('adp_rule_loaded', $rule, $sourceRow);
         }
 
         return new RulesCollection($rules);
@@ -1056,10 +1063,14 @@ class RuleStorage
         $cartAdjLoader = $this->cartAdjLoader;
 
         if ( ! empty($ruleData->cartAdjustments)) {
-            foreach ($ruleData->cartAdjustments as $cartAdjData) {
+            foreach ($ruleData->cartAdjustments as $index => $cartAdjData) {
                 try {
                     $cartAdjData = $converter::convertCartAdj($cartAdjData);
-                    $rule->addCartAdjustment($cartAdjLoader->build($cartAdjData));
+                    $adjustment = $cartAdjLoader->build($cartAdjData);
+                    if ($adjustment instanceof FeeCartAdj && is_callable([$adjustment, 'setWpmlFeeIndex'])) {
+                        $adjustment->setWpmlFeeIndex($index);
+                    }
+                    $rule->addCartAdjustment($adjustment);
                 } catch (Exception $exception) {
                     $this->context->handleError($exception);
                 }

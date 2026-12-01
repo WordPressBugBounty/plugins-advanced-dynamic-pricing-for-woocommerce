@@ -2,6 +2,7 @@
 
 namespace ADP\BaseVersion\Includes\PriceDisplay;
 
+use ADP\BaseVersion\Includes\Cache\SerializesWithoutRuntimeProperties;
 use ADP\BaseVersion\Includes\Context;
 use ADP\BaseVersion\Includes\Core\Cart\CartItem\CartItemPriceAdjustment\CartItemPriceUpdateSourceEnum;
 use ADP\BaseVersion\Includes\ProductExtensions\ProductExtension;
@@ -16,6 +17,8 @@ defined('ABSPATH') or exit;
 
 class ProcessedProductSimple
 {
+    use SerializesWithoutRuntimeProperties;
+
     /**
      * @var Context
      */
@@ -115,28 +118,13 @@ class ProcessedProductSimple
         $this->context = $context;
     }
 
-    /**
-     * @return array
-     */
-    public function __serialize()
+    protected function lazyWcProductProperties(): array
     {
-        return array_diff_key(get_object_vars($this), array_flip(self::NOT_CACHED_PROPERTIES));
+        return array('product');
     }
 
-    /**
-     * @param array $data
-     */
-    public function __unserialize($data)
+    protected function restoreNotCachedProperties(): void
     {
-        foreach ($data as $property => $value) {
-            $pos      = strrpos($property, "\0");
-            $property = $pos === false ? $property : substr($property, $pos + 1);
-
-            if ( ! in_array($property, self::NOT_CACHED_PROPERTIES, true)) {
-                $this->$property = $value;
-            }
-        }
-
         $this->context               = adp_context();
         $this->compareStrategy       = new CompareStrategy();
         $this->priceFunctions        = new PriceFunctions();
@@ -334,7 +322,7 @@ class ProcessedProductSimple
             return false;
         }
 
-        return $this->compareStrategy->floatLess($this->getPrice($pos), $this->product->get_regular_price('edit'));
+        return $this->compareStrategy->floatLess($this->getPrice($pos), $this->getProduct()->get_regular_price('edit'));
     }
 
     /**
@@ -469,7 +457,7 @@ class ProcessedProductSimple
      */
     public function getProduct()
     {
-        return $this->product;
+        return $this->lazyWcProduct('product');
     }
 
     /**

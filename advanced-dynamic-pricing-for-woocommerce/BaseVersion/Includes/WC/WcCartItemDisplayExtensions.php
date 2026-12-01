@@ -369,6 +369,9 @@ class WcCartItemDisplayExtensions
     {
         $context = $this->context;
 
+        if( $facade->getQty() <= 0 )
+            return null;
+
         if ($facade->isContainerType()) {
             $parentPriceType = $facade->getContainerPriceType();
 

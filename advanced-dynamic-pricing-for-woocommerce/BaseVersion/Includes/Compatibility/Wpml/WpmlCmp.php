@@ -7,6 +7,7 @@ use ADP\BaseVersion\Includes\Context\Currency;
 use ADP\BaseVersion\Includes\Context\CurrencyController;
 use ADP\BaseVersion\Includes\Core\Rule\Internationalization\RuleTranslator;
 use ADP\BaseVersion\Includes\Core\Rule\Rule;
+use ADP\BaseVersion\Includes\Database\Models\Rule as StoredRule;
 
 defined('ABSPATH') or exit;
 
@@ -18,6 +19,102 @@ defined('ABSPATH') or exit;
  */
 class WpmlCmp
 {
+    const RULE_STRING_DOMAIN = 'advanced-dynamic-pricing-for-woocommerce';
+
+    public static function registerRuleStrings($ruleId, StoredRule $rule)
+    {
+        if (!$ruleId || !has_action('wpml_register_single_string')) {
+            return;
+        }
+
+        foreach (self::getRuleCouponNames($rule) as $field => $name) {
+            self::registerRuleString($ruleId, $field, $name);
+        }
+
+        self::mapRuleMessages($rule, static function ($field, $value) use ($ruleId) {
+            self::registerRuleString($ruleId, $field, $value);
+            return $value;
+        });
+    }
+
+    public static function getRuleCouponNames(StoredRule $rule): array
+    {
+        $names = [];
+        if (($rule->additional['is_replace'] ?? '') === 'on') {
+            $names['discount-coupon'] = $rule->additional['replace_name'] ?? '';
+        }
+        if (($rule->additional['is_replace_free_products_with_discount'] ?? '') === 'on') {
+            $names['gift-coupon'] = $rule->additional['free_products_replace_name'] ?? '';
+        }
+        foreach ((array)$rule->cartAdjustments as $index => $adjustment) {
+            if (strpos($adjustment['type'] ?? '', 'discount__') === 0
+                || strpos($adjustment['type'] ?? '', 'discount_repeatable') === 0) {
+                $names["cart-coupon-$index"] = $adjustment['options'][1] ?? $adjustment['options']['coupon_code'] ?? '';
+            }
+        }
+        return array_filter($names, static function ($name) {
+            return is_string($name) && trim($name) !== '';
+        });
+    }
+
+    public static function translateRuleMessages(StoredRule $rule): StoredRule
+    {
+        if (!self::canTranslateRuleStrings()) {
+            return $rule;
+        }
+        return self::mapRuleMessages($rule, static function ($field, $value) use ($rule) {
+            return self::translateRuleString($rule->id, $field, $value);
+        });
+    }
+
+    private static function mapRuleMessages(StoredRule $rule, callable $map): StoredRule
+    {
+        $rule = clone $rule;
+        $fields = [
+            'bulkAdjustments' => ['table_message'],
+            'advertising' => ['timer_message', 'discount_message', 'discount_message_cart_item',
+                'long_discount_message', 'sale_badge', 'message_notice_discount', 'message_notice_coupon_not_apply'],
+            'conditionMessage' => ['beginning_message', 'end_message'],
+        ];
+        foreach ($fields as $property => $keys) {
+            foreach ($keys as $key) {
+                if (isset($rule->{$property}[$key])) {
+                    $rule->{$property}[$key] = $map("$property-$key", $rule->{$property}[$key]);
+                }
+            }
+        }
+        if (isset($rule->conditionMessage['total']['message'])) {
+            $rule->conditionMessage['total']['message'] = $map('conditionMessage-total', $rule->conditionMessage['total']['message']);
+        }
+        foreach ($rule->conditionMessage['split'] ?? [] as $index => $entry) {
+            if (isset($entry['message'])) {
+                $rule->conditionMessage['split'][$index]['message'] = $map("conditionMessage-split-$index", $entry['message']);
+            }
+        }
+        return $rule;
+    }
+
+    public static function registerRuleString($ruleId, $field, $value)
+    {
+        if ($ruleId && is_string($value) && $value !== '' && has_action('wpml_register_single_string')) {
+            do_action('wpml_register_single_string', self::RULE_STRING_DOMAIN, "rule-$ruleId-$field", $value);
+        }
+    }
+
+    public static function canTranslateRuleStrings(): bool
+    {
+        return has_filter('wpml_translate_single_string');
+    }
+
+    public static function translateRuleString($ruleId, $field, $value, $language = null)
+    {
+        if (!$ruleId || !is_string($value) || $value === '') {
+            return $value;
+        }
+
+        return apply_filters('wpml_translate_single_string', $value, self::RULE_STRING_DOMAIN, "rule-$ruleId-$field", $language);
+    }
+
     /**
      * @var \woocommerce_wpml|null
      */

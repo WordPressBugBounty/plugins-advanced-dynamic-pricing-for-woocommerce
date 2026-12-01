@@ -533,7 +533,7 @@ class ProductFiltering
         return $result;
     }
 
-    protected function compareProductWithProductSellers($product, $cartItem)
+    protected function compareProductWithProduct_sellers($product, $cartItem)
     {
         $result = false;
 

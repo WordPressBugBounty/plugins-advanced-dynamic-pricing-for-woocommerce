@@ -73,8 +73,11 @@ class YayCurrencyCmp
     public function prepareHooks()
     {
         if ($this->isActive()) {
-            $yayCurrency = \Yay_Currency\Engine\FEPages\WooCommerceCurrency::get_instance();
-            remove_filter('woocommerce_package_rates', array($yayCurrency, 'change_shipping_cost'), 10, 2);
+            $this->removeShippingCostConversion();
+
+            if (!did_action('wp_loaded')) {
+                add_action('wp_loaded', array($this, 'removeShippingCostConversion'));
+            }
 
             add_action('wp', function () {
                 if (is_cart()) {
@@ -92,8 +95,30 @@ class YayCurrencyCmp
                     }
                 }
             }, 999);
+
+            add_filter('wc_price_args', array($this, 'filterAjaxPriceArgs'), 90);
+            add_filter(
+                'yay_currency_is_original_product_price',
+                array($this, 'skipConvertedProductPrice'),
+                PHP_INT_MAX,
+                3
+            );
         }
     }
+
+    public function removeShippingCostConversion()
+    {
+        $yayCurrency = \Yay_Currency\Engine\FEPages\WooCommerceCurrency::get_instance();
+
+        foreach (array('change_shipping_cost', 'woocommerce_package_rates') as $method) {
+            $callback = array($yayCurrency, $method);
+            $priority = has_filter('woocommerce_package_rates', $callback);
+            if ($priority !== false) {
+                remove_filter('woocommerce_package_rates', $callback, $priority);
+            }
+        }
+    }
+
 
     public function getCurrencyData($currencyCode)
     {
@@ -135,6 +160,47 @@ class YayCurrencyCmp
         if (!$is_checkout || $is_checkout_different_currency === 1) {
             $this->context->currencyController->setCurrentCurrency($this->getCurrentCurrency());
         }
+
+        $controller = $this->context->currencyController;
+        $roundConvertedPrice = function ($price, $product, Currency $currency) use ($controller) {
+            if ($price === '' || $price === null) {
+                return $price;
+            }
+
+            if ($currency->getCode() === $controller->getDefaultCurrency()->getCode()) {
+                return $price;
+            }
+
+            $currencyData = $this->getCurrencyData($currency->getCode());
+
+            if (!$currencyData || !isset($currencyData['roundingType']) || $currencyData['roundingType'] === 'disabled') {
+                return $price;
+            }
+
+            return YayCurrencyHelper::round_price_by_currency(
+                (float) $price,
+                $currencyData
+            );
+        };
+
+        $controller->setCustomProductPriceCallback($roundConvertedPrice);
+        $controller->setCustomProductRegularPriceCallback($roundConvertedPrice);
+
+        $controller->setCustomProductSalePriceCallback(
+            function ($price, $product, Currency $currency) use ($controller, $roundConvertedPrice) {
+                if ($price === '' || $price === null) {
+                    return null;
+                }
+
+                if ($currency->getCode() === $controller->getDefaultCurrency()->getCode()) {
+                    return (float) $price;
+                }
+
+                $convertedPrice = (float) $price * $controller->getRate();
+
+                return $roundConvertedPrice($convertedPrice, $product, $currency);
+            }
+        );
     }
 
     protected function isCheckoutPage() {
@@ -154,5 +220,42 @@ class YayCurrencyCmp
         }
 
         return false;
+    }
+
+    public function skipConvertedProductPrice($skip, $price, $product)
+    {
+        if ($product instanceof \WC_Product && $product->get_meta('adp_price_converted')) {
+            return true;
+        }
+
+        return $skip;
+    }
+
+    public function filterAjaxPriceArgs($args)
+    {
+        if (!wp_doing_ajax()) {
+            return $args;
+        }
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $action = isset($_REQUEST['action']) && is_string($_REQUEST['action'])
+            ? sanitize_text_field(wp_unslash($_REQUEST['action']))
+            : '';
+
+        if (!in_array($action, array('get_price_product_with_bulk_table', 'adp_calculate_several_products',), true)) {
+            return $args;
+        }
+
+        if (!$this->context || !isset($this->context->currencyController)) {
+            return $args;
+        }
+
+        $currency = $this->context->currencyController->getCurrentCurrency();
+
+        if ($currency) {
+            $args['currency'] = $currency->getCode();
+        }
+
+        return $args;
     }
 }

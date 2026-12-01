@@ -1,11 +1,11 @@
 === Advanced Dynamic Pricing and Discount Rules for WooCommerce ===
 Contributors: algolplus
 Donate link: https://paypal.me/ipprokaev/0usd
-Tags: woocommerce, coupons, discounts, dynamic pricing, bulk discount
+Tags: woocommerce, discounts, dynamic pricing, bulk discount, rules
 Requires PHP: 7.1
 Requires at least: 6.1
-Tested up to: 7.1
-Stable tag: 5.0.0
+Tested up to: 7.2
+Stable tag: 5.0.1
 License: GNU General Public License v3.0
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -155,7 +155,7 @@ It's a PRO feature. You should turn off option "Show striked prices" at tab Sett
 = I don't see "For sale" badge for variable products =
 It's a PRO feature. You should turn on option "Calculate 'On Sale' badge for variable products" at tab Settings, section Calculations.
 = Is it compatible with WPML? WOOCS ? =
-Yes.
+Yes, [exactly](https://wpml.org/plugin/advanced-dynamic-pricing-for-woocommerce/)
 = Compatibility with my theme/plugin =
 Free and pro versions use same core, so you can test it using free version. [Please, visit the link to see detailed reply](https://docs.algolplus.com/advanced-dynamic-pricing/faq/common-3/)
 = How to allow customer to select free product =
@@ -183,11 +183,24 @@ You should be PHP programmer to do it. [Please, review sample addon and adapt it
 
 == Changelog ==
 
+= 5.0.1 - 2026-12-01 =
+* Optimized product cache to improve performance speed
+* Fixed CSRF vulnerability when performing bulk actions on the Rules tab
+* Fixed a conflict with the experimental WooCommerce feature "Cache Product Objects"
+* Fixed bug - discount applied twice in the cart, rounding error in PHP 8.4+
+* Fixed bug - incorrect number of gifts on cart recalculation (due wrong checking for product stock)
+* Fixed bug - cached price displayed at product page, after rule ended
+* Added compatibility with "Flexible Subscriptions", by WPDesk
+* Updated compatibility with "WPML"
+* Updated compatibility with "WPC Product Bundles for WooCommerce"
+* Updated compatibility with "WooCommerce Product Bundles"
+* Updated compatibility with "YayCurrency"
+
 = 5.0.0 - 2026-10-19 =
 * Added AI-assistant (requires Wordpress 7.0), AI provider connection must be setup in >Main menu>Settings>Connectors
 * External AI can manage plugin's rules too, you should install [MCP Server](https://wordpress.org/plugins/search/mcp+server/) to access it
 * Added custom cart messages when WooCommerce coupon removed (>Settings>Coupons)
-* Fixed vulnerability related to cart item metadata
+* Fixed vulnerability related to cart item metadata. Thank Hamza Tlili for reporting this vulnerability
 * Updated compatibility with "WooCommerce Subscriptions"
 
 = 4.14.0 - 2026-09-29 =

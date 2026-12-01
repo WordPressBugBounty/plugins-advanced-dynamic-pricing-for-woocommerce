@@ -80,7 +80,8 @@ class WcAdpMergedCouponHelper
         $id = wc_get_coupon_id_by_code($couponCode);
 
         if ($id === 0) {
-            $cacheKey = \WC_Cache_Helper::get_cache_prefix('coupons') . 'coupon_id_from_code_' . md5($couponCode);
+            $hashed_code = md5( wc_strtolower( $couponCode ) ); // we use same key CouponCodeLookupInvalidator class in WooCommerce
+            $cacheKey = \WC_Cache_Helper::get_cache_prefix('coupons') . 'coupon_id_from_code_' . $hashed_code;
             wp_cache_set($cacheKey, [], 'coupons');
         }
 

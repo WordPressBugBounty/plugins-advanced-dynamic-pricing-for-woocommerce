@@ -3,6 +3,7 @@
 namespace ADP\BaseVersion\Includes\Core\Rule;
 
 use ADP\BaseVersion\Includes\Context\Currency;
+use ADP\BaseVersion\Includes\Core\Cart\Cart;
 use ADP\BaseVersion\Includes\Core\Rule\CartCondition\RuleCondition;
 use ADP\BaseVersion\Includes\Core\Rule\Limit\RuleLimit;
 use ADP\BaseVersion\Includes\Core\Rule\CartAdjustment\CartAdjustment;
@@ -636,6 +637,90 @@ abstract class BaseRule
     public function setDateTo(\DateTime $dateTo)
     {
         $this->dateTo = $dateTo;
+    }
+
+    /**
+     * Checks only rule dates and time conditions, not the cart.
+     * A "mixed OR" rule (time + non-time conditions) is always active here, see getTimeConditionsState().
+     *
+     * @param Cart $cart
+     *
+     * @return bool
+     */
+    public function isActiveByTime($cart)
+    {
+        $today = (new \DateTime("now", new \DateTimeZone("UTC")))->setTimestamp($cart->getContext()->time());
+        $today->setTime(0, 0, 0);
+        $today = $today->getTimestamp();
+
+        if ($this->getDateFrom() && $this->getDateFrom()->getTimestamp() > $today) {
+            return false;
+        }
+
+        if ($this->getDateTo() && $this->getDateTo()->getTimestamp() <= $today) {
+            return false;
+        }
+
+        $conditions = $this->getConditions();
+        if (count($conditions) === 0) {
+            return true;
+        }
+
+        list(, $failed) = $this->checkTimeConditions($cart);
+
+        if ('and' == $this->getConditionsRelationship()) {
+            return $failed === 0;
+        }
+
+        return $failed < count($conditions);
+    }
+
+    /**
+     * isActiveByTime() keeps a "mixed OR" rule, so the rules collection hash does not change
+     * when its time conditions stop to pass and cached prices stay old.
+     * CacheHelper::filterRulesByTime() adds this state to the hash.
+     *
+     * @param Cart $cart
+     *
+     * @return string '' - not a "mixed OR" rule, '1' - a time condition passes, '0' - none passes
+     */
+    public function getTimeConditionsState($cart)
+    {
+        if ('and' == $this->getConditionsRelationship()) {
+            return '';
+        }
+
+        list($total, $failed) = $this->checkTimeConditions($cart);
+
+        if ($total === 0 || $total === count($this->getConditions())) {
+            return '';
+        }
+
+        return $failed < $total ? '1' : '0';
+    }
+
+    /**
+     * @param Cart $cart
+     *
+     * @return array{0: int, 1: int} count of time conditions, count of failed time conditions
+     */
+    protected function checkTimeConditions($cart)
+    {
+        $total  = 0;
+        $failed = 0;
+
+        foreach ($this->getConditions() as $condition) {
+            if ( ! in_array($condition::getType(), array('date', 'time', 'date_time', 'days_of_week'), true)) {
+                continue;
+            }
+
+            $total++;
+            if ( ! $condition->check($cart)) {
+                $failed++;
+            }
+        }
+
+        return array($total, $failed);
     }
 
     public function setBlocks($blocks) {

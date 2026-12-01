@@ -2,6 +2,7 @@
 
 namespace ADP\BaseVersion\Includes\PriceDisplay;
 
+use ADP\BaseVersion\Includes\Cache\SerializesWithoutRuntimeProperties;
 use ADP\BaseVersion\Includes\Context;
 use ADP\BaseVersion\Includes\WC\PriceFunctions;
 use WC_Product;
@@ -12,6 +13,8 @@ defined('ABSPATH') or exit;
 
 class ProcessedVariableProduct
 {
+    use SerializesWithoutRuntimeProperties;
+
     const KEY_LOWEST_PRICE_PROD = 'min_calculated_price';
     const KEY_LOWEST_RANGE_PRICE_PROD = 'min_range_calculated_price';
     const KEY_HIGHEST_RANGE_PRICE_PROD = 'max_range_calculated_price';
@@ -98,6 +101,22 @@ class ProcessedVariableProduct
         $this->childSummary                   = array();
         $this->children                       = array();
 
+        $this->priceFunctions = new PriceFunctions();
+    }
+
+    const NOT_CACHED_PROPERTIES = array(
+        'context',
+        'priceFunctions',
+    );
+
+    protected function lazyWcProductProperties(): array
+    {
+        return array('product');
+    }
+
+    protected function restoreNotCachedProperties(): void
+    {
+        $this->context        = adp_context();
         $this->priceFunctions = new PriceFunctions();
     }
 
@@ -332,7 +351,7 @@ class ProcessedVariableProduct
      */
     public function getProduct()
     {
-        return $this->product;
+        return $this->lazyWcProduct('product');
     }
 
     /**

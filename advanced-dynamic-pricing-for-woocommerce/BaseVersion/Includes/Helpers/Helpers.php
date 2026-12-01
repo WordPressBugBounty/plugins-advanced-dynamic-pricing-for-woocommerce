@@ -68,6 +68,10 @@ class Helpers
 
     public static function getUsers($ids)
     {
+        if (empty($ids)) {
+            return array();
+        }
+
         $users = get_users(array(
             'fields'  => array('ID', 'user_nicename'),
             'include' => $ids,

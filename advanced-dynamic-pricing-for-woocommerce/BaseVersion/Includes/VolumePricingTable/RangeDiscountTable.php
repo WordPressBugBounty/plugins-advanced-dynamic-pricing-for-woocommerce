@@ -225,6 +225,19 @@ class RangeDiscountTable
     }
 
     /**
+     *
+     * @param WC_Product $product
+     */
+    public function hasProductTableRule($product): bool
+    {
+        try {
+            return $this->findRuleForProductTable($product) !== null;
+        } catch (Exception $exception) {
+            return true;
+        }
+    }
+
+    /**
      * @param WC_Product $product
      *
      * @return SingleItemRule|null

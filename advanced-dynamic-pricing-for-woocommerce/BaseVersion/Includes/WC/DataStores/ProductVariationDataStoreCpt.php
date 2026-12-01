@@ -86,7 +86,7 @@ class ProductVariationDataStoreCpt extends WC_Product_Variation_Data_Store_CPT i
              */
 
             if ($attribute->get_variation()) {
-                $attribute               = 'attribute_' . $attribute->get_name();
+                $attribute               = 'attribute_' . sanitize_title( $attribute->get_name() );
                 $foundParentAttributes[] = $attribute;
                 if ( ! array_key_exists($attribute, $variationAttributes)) {
                     $variationAttributes[$attribute] = ''; // Add it - 'any' will be asumed.

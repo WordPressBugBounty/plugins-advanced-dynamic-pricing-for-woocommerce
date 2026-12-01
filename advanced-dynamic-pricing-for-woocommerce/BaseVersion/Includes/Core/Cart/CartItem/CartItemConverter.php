@@ -90,8 +90,10 @@ class CartItemConverter
         $facade->setDiscounts($cartItem->getDiscounts());
         $facade->setPriceAdjustments($cartItem->getPriceAdjustments());
 
-        $facade->setOriginalPriceWithoutTax($facade->getSubtotal() / $facade->getQty());
-        $facade->setOriginalPriceTax($facade->getExactSubtotalTax() / $facade->getQty());
+        if( $facade->getQty() != 0) {
+            $facade->setOriginalPriceWithoutTax($facade->getSubtotal() / $facade->getQty());
+            $facade->setOriginalPriceTax($facade->getExactSubtotalTax() / $facade->getQty());
+        }
         $facade->setQty($cartItem->getQty());
 
         return $facade;
@@ -128,8 +130,10 @@ class CartItemConverter
                     $facade->setDiscounts($item->getDiscounts());
                     $facade->setPriceAdjustments($item->getPriceAdjustments());
 
-                    $facade->setOriginalPriceWithoutTax($facade->getSubtotal() / $facade->getQty() / $cartItem->getQty() );
-                    $facade->setOriginalPriceTax($facade->getExactSubtotalTax() / $facade->getQty() / $cartItem->getQty());
+                    if( $facade->getQty() != 0 ) {
+                        $facade->setOriginalPriceWithoutTax($facade->getSubtotal() / $facade->getQty() / $cartItem->getQty() );
+                        $facade->setOriginalPriceTax($facade->getExactSubtotalTax() / $facade->getQty() / $cartItem->getQty());
+                    }
                     $facade->setQty($item->getQty() * $cartItem->getQty());
                 }
             } else {

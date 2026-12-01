@@ -139,7 +139,9 @@ class ProductStockController
 
         $cart_key = md5(json_encode($cart->expose()));
         if($cart_key == $last_cart_key) {
-            $this->stockItems = $last_items;
+            $this->stockItems = array_map(static function ($item) {
+                return clone $item;
+            }, $last_items);
             return;
         }
 
@@ -172,6 +174,8 @@ class ProductStockController
 
         //remember
         $last_cart_key = $cart_key;
-        $last_items = $this->stockItems;
+        $last_items = array_map(static function ($item) {
+            return clone $item;
+        }, $this->stockItems);
     }
 }

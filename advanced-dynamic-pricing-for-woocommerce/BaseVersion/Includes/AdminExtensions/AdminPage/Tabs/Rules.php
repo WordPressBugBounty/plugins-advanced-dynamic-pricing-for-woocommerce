@@ -52,7 +52,8 @@ class Rules implements AdminTabInterface
     public function handleSubmitAction()
     {
         if ( $bulkAction = $this->getBulkAction() ) {
-            if( isset($_POST[Ajax::SECURITY_QUERY_ARG] ) AND wp_verify_nonce(sanitize_key(wp_unslash($_POST[Ajax::SECURITY_QUERY_ARG])), Ajax::SECURITY_ACTION) === false) {
+            $nonce = $_POST[Ajax::SECURITY_QUERY_ARG] ?? '';
+            if (!is_string($nonce) || wp_verify_nonce(sanitize_text_field(wp_unslash($nonce)), Ajax::SECURITY_ACTION) === false) {
                 wp_die(
                     esc_html__('Invalid nonce specified', 'advanced-dynamic-pricing-for-woocommerce'),
                     esc_html__('Error', 'advanced-dynamic-pricing-for-woocommerce'),

@@ -5,8 +5,8 @@ namespace ADP\BaseVersion\Includes\WC;
 use ADP\BaseVersion\Includes\Compatibility\Addons\TmExtraOptionsCmp;
 use ADP\BaseVersion\Includes\Compatibility\WcsAttCmp;
 use ADP\BaseVersion\Includes\Compatibility\WcSubscriptionsCmp;
+use ADP\BaseVersion\Includes\Compatibility\FlexibleSubscriptionsCmp;
 use ADP\BaseVersion\Includes\Compatibility\BeRocketMinMaxQuantitiesCmp;
-use ADP\BaseVersion\Includes\Context;
 use Exception;
 use ReflectionClass;
 use ReflectionException;
@@ -62,6 +62,7 @@ class WcNoFilterWorker
 
 
             $tmp_filters = array();
+            $flexibleSubscriptions = new FlexibleSubscriptionsCmp();
 
             foreach ($filters as $filter) {
                 if (isset($wp_filter[$filter])) {
@@ -74,12 +75,22 @@ class WcNoFilterWorker
                 add_filter("woocommerce_cart_ready_to_calc_shipping", "__return_false");
             }
 
-            $wcSubscription = new WcSubscriptionsCmp(new Context());
+            $wcSubscription = new WcSubscriptionsCmp();
             if ($wcSubscription->isActive()) {
                 $wcSubscription->setHooksBeforeCalculateTotals();
             }
 
-            new WC_Cart_Totals($wcCart);
+            $flexiblePriceFilters = [];
+            if ($flexibleSubscriptions->isActive()) {
+                $flexiblePriceFilters = $flexibleSubscriptions->addCalculationPriceFilters();
+            }
+            try {
+                new WC_Cart_Totals($wcCart);
+            } finally {
+                foreach ($flexiblePriceFilters as list($tag, $callback)) {
+                    remove_filter($tag, $callback, 100);
+                }
+            }
 
             if ($wcSubscription->isActive()) {
                 $wcSubscription->removeHooksAfterCalculateTotals();
@@ -104,6 +115,7 @@ class WcNoFilterWorker
      * @param int $variationId
      * @param array $variation
      * @param array $cartItemData
+     * @param callable|null $afterAdd
      *
      * @return string|false
      */
@@ -113,7 +125,8 @@ class WcNoFilterWorker
         float $qty,
         int $variationId,
         $variation,
-        array $cartItemData = array()
+        array $cartItemData = array(),
+        ?callable $afterAdd = null
     ) {
         $context = adp_context();
         global $wp_filter;
@@ -142,14 +155,20 @@ class WcNoFilterWorker
 
         try {
             $key = $wcCart->add_to_cart($productId, $qty, $variationId, $variation, $cartItemData);
+            if ($key && $afterAdd !== null) {
+                $afterAdd($key);
+                if (!isset($wcCart->cart_contents[$key])) {
+                    $key = false;
+                }
+            }
         } catch (Exception $e) {
             $key = false;
+        } finally {
+            foreach ($tmp_filters as $tag => $hook) {
+                $wp_filter[$tag] = $hook;
+            }
+            add_action('woocommerce_add_to_cart', array(WC()->cart, 'calculate_totals'), 20, 0);
         }
-
-        foreach ($tmp_filters as $tag => $hook) {
-            $wp_filter[$tag] = $tmp_filters[$tag];
-        }
-        add_action('woocommerce_add_to_cart', array(WC()->cart, 'calculate_totals'), 20, 0);
 
         return $key;
     }

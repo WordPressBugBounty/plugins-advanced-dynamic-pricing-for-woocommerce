@@ -10,6 +10,7 @@ use ADP\BaseVersion\Includes\Compatibility\PDFProductVouchersCmp;
 use ADP\BaseVersion\Includes\Compatibility\PhoneOrdersCmp;
 use ADP\BaseVersion\Includes\Compatibility\ShoptimizerCmp;
 use ADP\BaseVersion\Includes\Compatibility\Addons\TmExtraOptionsCmp;
+use ADP\BaseVersion\Includes\Compatibility\Container\WpcBundleCmp;
 use ADP\BaseVersion\Includes\Compatibility\WcDepositsCmp;
 use ADP\BaseVersion\Includes\Compatibility\WcChainedProductsCmp;
 use ADP\BaseVersion\Includes\Compatibility\WcPaymentPlanSuiteCmp;
@@ -948,6 +949,12 @@ class CartProcessor
                 $item = $this->cartItemConverter->fromFacadeToFreeCartItem($wrapper, $pos);
                 $cart->addToCart($item);
                 unset($wcCart->cart_contents[$cartKey]);
+
+                foreach ($wcCartItem['woosb_keys'] ?? [] as $childKey) {
+                    if (($wcCart->cart_contents[$childKey]['woosb_parent_key'] ?? null) === $cartKey) {
+                        unset($wcCart->cart_contents[$childKey]);
+                    }
+                }
             }
 
             $pos++;
@@ -1544,6 +1551,7 @@ class CartProcessor
     protected function addFreeItems($freeProductsMapping, $clonedWcCart, $cart, $wcCart, $flags)
     {
         $wcNoFilterWorker = $this->wcNoFilterWorker;
+        $containerCompatibility = $this->context->getContainerCompatibilityManager();
 
         foreach ($freeProductsMapping as $loopCartItemKey => $freeItems) {
             foreach ($freeItems as $freeItem) {
@@ -1557,14 +1565,27 @@ class CartProcessor
                     $freeItem
                 );
 
+                $afterAdd = null;
+                $wpcBundle = $containerCompatibility->getCompatibilityFromContainerWcProduct($hostFacade->getProduct());
+                if ($wpcBundle instanceof WpcBundleCmp && $wpcBundle->canAddGiftBundleChildren($wcCart, $hostFacade->getProduct())) {
+                    $afterAdd = static function ($key) use ($wpcBundle, $wcCart, $hostFacade) {
+                        $wpcBundle->addGiftBundleChildren($wcCart, $key, $hostFacade->getQty());
+                    };
+                }
+
                 $cartItemKey = $wcNoFilterWorker->addToCart(
                     $wcCart,
                     $hostFacade->getProductId(),
                     $hostFacade->getQty(),
                     $hostFacade->getVariationId(),
                     $hostFacade->getVariation(),
-                    $hostFacade->getCartItemData()
+                    $hostFacade->getCartItemData(),
+                    $afterAdd
                 );
+
+                if (!$cartItemKey) {
+                    continue;
+                }
 
                 $facade = new WcCartItemFacade(
                     $this->context,
@@ -1572,6 +1593,9 @@ class CartProcessor
                     $cartItemKey
                 );
                 $facade->setNewPrice($hostFacade->getProduct()->get_price('edit'));
+                if ($afterAdd !== null && !$facade->getReplaceWithCoupon() && (float) $facade->getNewPrice() === 0.0) {
+                    $facade->setThirdPartyData('woosb_price', 0.0);
+                }
 
                 if ($facade->getReplaceWithCoupon() && $facade->getReplaceCouponCode()) {
 

@@ -85,6 +85,65 @@ class WpcBundleCmp extends AbstractContainerCompatibility
         return $wcProduct instanceof \WC_Product_Woosb;
     }
 
+    public function canAddGiftBundleChildren(\WC_Cart $cart, \WC_Product $product): bool
+    {
+        return $cart === WC()->cart
+            && $this->isContainerProduct($product)
+            && class_exists('WPCleverWoosb')
+            && is_callable([WPCleverWoosb::instance(), 'add_to_cart_items']);
+    }
+
+    public function addGiftBundleChildren(\WC_Cart $cart, string $key, float $qty): void
+    {
+        $parent = &$cart->cart_contents[$key];
+        if (empty($parent['woosb_ids'])) {
+            return;
+        }
+
+        $parent['woosb_group_key'] = $key;
+        if (isset($parent['woosb_bundle'])) {
+            $parent['woosb_bundle']['bundle_id'] = 'woosb_' . $key;
+        }
+
+        $parent['woosb_keys'] = array_values(array_filter($parent['woosb_keys'] ?? [], static function ($childKey) use ($cart, $key) {
+            return ($cart->cart_contents[$childKey]['woosb_parent_key'] ?? null) === $key;
+        }));
+
+        $parent['data']->build_items($parent['woosb_ids']);
+        $calculateTotals = [$cart, 'calculate_totals'];
+        $priority = has_action('woocommerce_cart_item_removed', $calculateTotals);
+        if ($priority !== false) {
+            remove_action('woocommerce_cart_item_removed', $calculateTotals, $priority);
+        }
+
+        try {
+            WPCleverWoosb::instance()->add_to_cart_items(
+                $parent['data']->get_items(),
+                $key,
+                $parent['product_id'],
+                $qty
+            );
+        } finally {
+            if ($priority !== false) {
+                add_action('woocommerce_cart_item_removed', $calculateTotals, $priority, 0);
+            }
+        }
+
+        foreach ($cart->cart_contents[$key]['woosb_keys'] ?? [] as $childKey) {
+            if (isset($cart->cart_contents[$childKey])) {
+                $child = new WcCartItemFacade($this->context, $cart->cart_contents[$childKey], $childKey);
+                $child->setNewPrice(0.0);
+                $cart->cart_contents[$childKey] = $child->getData();
+            }
+        }
+
+        if (isset($cart->cart_contents[$key])) {
+            $facade = new WcCartItemFacade($this->context, $cart->cart_contents[$key], $key);
+            $facade->setContainerChildrenHashes($cart->cart_contents[$key]['woosb_keys']);
+            $cart->cart_contents[$key] = $facade->getData();
+        }
+    }
+
     public function isFacadeAPartOfContainerFacade(WcCartItemFacade $partOfContainerFacade, WcCartItemFacade $bundle): bool
     {
         $thirdPartyData = $bundle->getThirdPartyData();

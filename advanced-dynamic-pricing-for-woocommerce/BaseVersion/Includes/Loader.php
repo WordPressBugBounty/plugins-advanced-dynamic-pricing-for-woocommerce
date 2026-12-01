@@ -3,6 +3,8 @@
 namespace ADP\BaseVersion\Includes;
 
 use ADP\BaseVersion\Includes\Advertising\DiscountMessage;
+use ADP\BaseVersion\Includes\Cache\CacheHelper;
+use ADP\BaseVersion\Includes\CartExtensions\CartExtensions;
 use ADP\BaseVersion\Includes\Compatibility\AnyFeedsCmp;
 use ADP\BaseVersion\Includes\CustomizerExtensions\CustomizerExtensions;
 use ADP\BaseVersion\Includes\Database\Repository\OrderRepository;
@@ -55,6 +57,8 @@ class Loader
             return;
         }
 
+        CacheHelper::registerNonPersistentGroups();
+
         $context = adp_context(); // do not remove! Required for correct initialization
         $this->load($context);
     }
@@ -68,6 +72,9 @@ class Loader
         $pricingDomain = 'advanced-dynamic-pricing-for-woocommerce';
         add_filter('load_textdomain_mofile', function ($moFile, $domain) use ($pricingDomain) {
             if ($domain !== $pricingDomain) {
+                return $moFile;
+            }
+            if (wp_normalize_path(dirname($moFile)) !== wp_normalize_path(WP_LANG_DIR . '/plugins')) {
                 return $moFile;
             }
             $path = WP_PLUGIN_DIR . '/' . trim(basename(dirname(dirname(dirname(__FILE__)))) . '/languages/', '/');
@@ -94,6 +101,10 @@ class Loader
 
         $strategy = $this->selectLoadStrategy($context);
         $strategy->start();
+
+        if (function_exists('woocommerce_store_api_register_endpoint_data')) {
+            (new CartExtensions())->installCouponLabelBlocks();
+        }
 
         /**
          * @var CustomizerExtensions $customizer

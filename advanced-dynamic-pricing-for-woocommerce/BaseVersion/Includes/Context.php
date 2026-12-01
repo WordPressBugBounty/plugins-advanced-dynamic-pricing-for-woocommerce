@@ -748,6 +748,9 @@ class Context
     }
 
     public function __unserialize($data) {
-        $this->__construct();
+        // Rebuilding via the constructor reloads all options and re-registers hooks on every cache read
+        foreach (get_object_vars(adp_context()) as $property => $value) {
+            $this->$property = $value;
+        }
     }
 }

@@ -53,30 +53,19 @@ class WoocsCmp
 
     public function prepareHooks()
     {
-        if ($this->isActive()) {
-            remove_action('woocommerce_package_rates', array($this->woocs, 'woocommerce_package_rates'), 9999);
-            $hooks = array(
-                'woocommerce_product_get_price',
-                'woocommerce_product_variation_get_price',
-                'woocommerce_product_variation_get_regular_price',
-                'woocommerce_product_get_regular_price',
-                'woocommerce_product_get_sale_price',
-                'woocommerce_get_variation_regular_price',
-                'woocommerce_get_variation_sale_price'
-            );
-            foreach ($hooks as $hook) {
-                add_filter($hook, function ($price, $product) {
-                    if ($product AND $product->get_meta('adp_price_converted')) {
-                        $_REQUEST['woocs_block_price_hook'] = true;
-                    }
-                    return $price;
-                }, 10, 2);
-                add_filter($hook, function ($price) {
-                    unset($_REQUEST['woocs_block_price_hook']);
-                    return $price;
-                }, PHP_INT_MAX);
-            }
+        if (!$this->isActive()) {
+            return;
         }
+
+        remove_action(
+            'woocommerce_package_rates',
+            array($this->woocs, 'woocommerce_package_rates'),
+            9999
+        );
+
+        add_filter('woocs_skip_conversion', function ($skip, $price, $product) {
+            return $skip || ( $product instanceof \WC_Product && (bool) $product->get_meta('adp_price_converted'));
+        }, 10, 3);
     }
 
     public function modifyContext(Context $context)

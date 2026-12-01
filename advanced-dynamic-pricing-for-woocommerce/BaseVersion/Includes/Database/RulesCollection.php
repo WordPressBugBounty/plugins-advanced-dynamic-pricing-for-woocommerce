@@ -15,11 +15,34 @@ class RulesCollection
     protected $rules;
 
     /**
+     * Time conditions state of "mixed OR" rules, a part of getHash(). See CacheHelper::filterRulesByTime()
+     *
+     * @var string
+     */
+    protected $timeStateHash = '';
+
+    /**
      * @param array<int,Rule> $rules
      */
     public function __construct($rules)
     {
         $this->rules = $rules;
+    }
+
+    /**
+     * @param string $timeStateHash
+     */
+    public function setTimeStateHash($timeStateHash)
+    {
+        $this->timeStateHash = (string)$timeStateHash;
+    }
+
+    /**
+     * @return string
+     */
+    public function getTimeStateHash()
+    {
+        return $this->timeStateHash;
     }
 
     /**
@@ -102,6 +125,10 @@ class RulesCollection
         $hashes = array_values(array_map(function($rule) {
             return $rule->getHash();
         }, $this->rules));
+
+        if ($this->timeStateHash !== '') {
+            $hashes[] = $this->timeStateHash;
+        }
 
         $hash = md5(json_encode($hashes));
 

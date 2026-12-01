@@ -5,6 +5,7 @@ namespace ADP\BaseVersion\Includes;
 use ADP\BaseVersion\Includes\CartProcessor\CartProcessor;
 use ADP\BaseVersion\Includes\CartProcessor\FreeAutoAddItemsController;
 use ADP\BaseVersion\Includes\Compatibility\CTXFeedCmp;
+use ADP\BaseVersion\Includes\Compatibility\FlexibleSubscriptionsCmp;
 use ADP\BaseVersion\Includes\Compatibility\DonationForWoocommerceCmp;
 use ADP\BaseVersion\Includes\Compatibility\GermanMarketCmp;
 use ADP\BaseVersion\Includes\Compatibility\KlarnaCmp;
@@ -231,6 +232,16 @@ class Engine
         if ( adp_functions() ) {
             adp_functions()->getProductProcessor()->withCart($cart);
         }
+
+        $this->updateFlexibleSubscriptionsRecurringTotals();
+    }
+
+    protected function updateFlexibleSubscriptionsRecurringTotals()
+    {
+        $flexibleSubscriptions = new FlexibleSubscriptionsCmp();
+        if ($flexibleSubscriptions->isActive() && WC()->cart instanceof WC_Cart) {
+            $flexibleSubscriptions->updateRecurringTotals(WC()->cart);
+        }
     }
 
 //	public function woocommerce_checkout_update_order_review() {
@@ -243,6 +254,11 @@ class Engine
     {
 //		$this->priceDisplay->remove_price_hooks();
         if (WcSubscriptionsCmp::isRecurringCartCalculation()) {
+            return;
+        }
+
+        $flexibleSubscriptions = new FlexibleSubscriptionsCmp();
+        if ($flexibleSubscriptions->isActive() && $flexibleSubscriptions->isRecurringCartCalculation()) {
             return;
         }
 

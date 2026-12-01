@@ -147,7 +147,7 @@ $pleaseEnableText = __("Please, enable coupons to use price replacements.",
                     <label>
                         <input type="checkbox"
                                name="rule[additional][is_replace]">
-                        <?php esc_html_e("Don't change product price and show discount as coupon",
+                        <?php esc_html_e("Don't change product price, show discount as coupon",
                             'advanced-dynamic-pricing-for-woocommerce') ?>
                     </label>
                     <input type="text" name="rule[additional][replace_name]" style="width: 110px"

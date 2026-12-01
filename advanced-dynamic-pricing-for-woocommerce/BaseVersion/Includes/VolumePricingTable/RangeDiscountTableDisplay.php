@@ -88,6 +88,15 @@ class RangeDiscountTableDisplay
 
     public function getProductTableContent($product, $ruleId = null): string
     {
+        if (
+            $ruleId === null
+            && $product instanceof \WC_Product
+            && ! $this->context->is($this->context::CUSTOMIZER)
+            && ! $this->rangeDiscountTable->hasProductTableRule($product)
+        ) {
+            return '';
+        }
+
         if ($product instanceof \WC_Product_Variable) {
             return $this->getTableContentWithDefaultVariation($product, $ruleId);
         } else {

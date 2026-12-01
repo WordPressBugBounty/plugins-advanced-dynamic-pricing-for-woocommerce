@@ -55,6 +55,9 @@ class Processor implements IWcProductProcessor
      */
     protected $cartItemConverter;
 
+    /** @var array<int, bool> */
+    private $productsBeingCalculated = [];
+
     /**
      * @param Context|ICartCalculator|null $contextOrCalc
      * @param ICartCalculator|null $deprecated
@@ -132,6 +135,11 @@ class Processor implements IWcProductProcessor
             return null;
         }
 
+        $productId = $product->get_id();
+        if (isset($this->productsBeingCalculated[$productId])) {
+            return null;
+        }
+
         //try cache
         // $key = array( $product->get_id() , $qty, json_encode($cartItemData) );
         // foreach ($this->cart->getItems() as $item) {
@@ -154,13 +162,18 @@ class Processor implements IWcProductProcessor
 
         // clone object only for real calculations
         if($must_clone)
-            $product = clone $theProduct; 
+            $product = clone $theProduct;
 
-        $last_product_key = $key;
-        $last_product_result = $this->calculateWithProductWrapper(
-            new WcProductCalculationWrapper($product, $cartItemData, []),
-            $qty
-        );
+        $this->productsBeingCalculated[$productId] = true;
+        try {
+            $last_product_result = $this->calculateWithProductWrapper(
+                new WcProductCalculationWrapper($product, $cartItemData, []),
+                $qty
+            );
+            $last_product_key = $key;
+        } finally {
+            unset($this->productsBeingCalculated[$productId]);
+        }
         return $last_product_result;
     }
 

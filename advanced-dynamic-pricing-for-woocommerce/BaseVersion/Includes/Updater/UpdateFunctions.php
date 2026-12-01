@@ -2,6 +2,7 @@
 
 namespace ADP\BaseVersion\Includes\Updater;
 
+use ADP\BaseVersion\Includes\Cache\CacheHelper;
 use ADP\BaseVersion\Includes\Context;
 use ADP\BaseVersion\Includes\Core\Rule\CartCondition\Interfaces\ProductAll;
 use ADP\BaseVersion\Includes\Core\Rule\Enums\ProductMeasure;
@@ -681,6 +682,18 @@ class UpdateFunctions
 
         foreach ($productCollections as $collection) {
             \ADP\ProVersion\Includes\Database\Repository\CollectionRepository::storeProductCollection($collection);
+        }
+    }
+
+    /**
+     * The group used to be stored in a persistent object cache as the product id only, without expiration.
+     * Now it lives in memory of the request, so the old entries are never read again.
+     * Only this group is flushed, and only if the object cache is able to do it.
+     */
+    public static function migrateWcProductCacheTo_5_0_1()
+    {
+        if (function_exists('wp_cache_supports') && wp_cache_supports('flush_group')) {
+            wp_cache_flush_group(CacheHelper::GROUP_WC_PRODUCT);
         }
     }
 

@@ -3,6 +3,7 @@
 
 namespace ADP\BaseVersion\Includes\CartExtensions;
 
+use ADP\BaseVersion\Includes\Compatibility\Wpml\WpmlCmp;
 use ADP\BaseVersion\Includes\Context;
 use ADP\BaseVersion\Includes\Database\Repository\RuleRepository;
 use ADP\BaseVersion\Includes\Database\Repository\RuleRepositoryInterface;
@@ -24,6 +25,8 @@ class CartExtensions
      */
     protected $ruleRepository;
 
+    private $couponNamesByCode;
+
     /**
      * @param null $deprecated
      */
@@ -41,10 +44,13 @@ class CartExtensions
     public function withRuleRepository(RuleRepositoryInterface $repository)
     {
         $this->ruleRepository = $repository;
+        $this->couponNamesByCode = null;
     }
 
     public function hideCouponWordInTotals()
     {
+        add_filter('woocommerce_cart_totals_coupon_label', [$this, 'translateDiscountCouponLabel'], 10, 2);
+
         if ($this->context->getOption('hide_coupon_word_in_totals')) {
             /**
              * Same hook is added by Settings::__construct().
@@ -85,6 +91,153 @@ class CartExtensions
         }
 
         return $html;
+    }
+
+    public function translateDiscountCouponLabel($html, $wcCoupon)
+    {
+        $translation = $this->getTranslatedCouponLabel($wcCoupon);
+        if ($translation === null) {
+            return $html;
+        }
+
+        $code = $wcCoupon->get_code('edit');
+        $displayLabel = $this->hookWoocommerceCartTotalsCouponLabel($code, $wcCoupon);
+        foreach (array_unique([$displayLabel, $code, esc_html($displayLabel), esc_html($code)]) as $source) {
+            $length = strlen($source);
+            if ($length && substr($html, -$length) === $source) {
+                return substr($html, 0, -$length) . esc_html($translation);
+            }
+        }
+
+        return $html;
+    }
+
+    public function getTranslatedCouponLabel(WC_Coupon $coupon, $language = null): ?string
+    {
+        if (!WpmlCmp::canTranslateRuleStrings() || $coupon->get_id()) {
+            return null;
+        }
+
+        $code = wc_format_coupon_code($coupon->get_code('edit'));
+        if ($code === '' || (!$coupon->get_virtual() && (
+            !WC()->cart || !in_array($code, WC()->cart->get_applied_coupons(), true)
+        ))) {
+            return null;
+        }
+
+        $namesByCode = $this->getCouponNamesByCode();
+        $names = $namesByCode[$code] ?? [];
+        $suffix = '';
+        if (!$names && !$this->context->isUseMergedCoupons() && preg_match('/^(.+)_(\d+)$/', $code, $match)) {
+            $names = $namesByCode[$match[1]] ?? [];
+            $suffix = ' #' . ((int)$match[2] + 1);
+        }
+
+        $translations = [];
+        foreach ($names as [$ruleId, $field, $name]) {
+            $translation = WpmlCmp::translateRuleString($ruleId, $field, $name, $language);
+            if ($translation === $name) {
+                return null;
+            }
+            $translations[$translation] = true;
+        }
+
+        return count($translations) === 1 ? (string)key($translations) . $suffix : null;
+    }
+
+    private function getCouponNamesByCode(): array
+    {
+        if ($this->couponNamesByCode === null) {
+            $this->couponNamesByCode = [];
+            foreach ($this->ruleRepository->getRules(['active_only' => true]) as $rule) {
+                foreach (WpmlCmp::getRuleCouponNames($rule) as $field => $name) {
+                    $this->couponNamesByCode[wc_format_coupon_code($name)][] = [$rule->id, $field, $name];
+                }
+            }
+        }
+        return $this->couponNamesByCode;
+    }
+
+    public function getFrontendCouponLabels($language): array
+    {
+        if (!WpmlCmp::canTranslateRuleStrings()) {
+            return [];
+        }
+
+        $labels = [];
+        foreach (array_keys($this->getCouponNamesByCode()) as $code) {
+            $coupon = new WC_Coupon();
+            $coupon->set_code((string)$code);
+            $coupon->set_virtual(true);
+            $translation = $this->getTranslatedCouponLabel($coupon, $language);
+            if ($translation !== null) {
+                $labels[] = ['code' => (string)$code, 'label' => wp_specialchars_decode(wp_strip_all_tags($translation))];
+            }
+        }
+        return $labels;
+    }
+
+    public function installCouponLabelBlocks()
+    {
+        woocommerce_store_api_register_endpoint_data([
+            'endpoint' => \Automattic\WooCommerce\StoreApi\Schemas\V1\CartSchema::IDENTIFIER,
+            'namespace' => 'adp',
+            'data_callback' => [$this, 'getBlockCouponLabels'],
+            'schema_callback' => static function () {
+                return [
+                    'coupon_labels' => [
+                        'type' => 'array',
+                        'readonly' => true,
+                        'items' => [
+                            'type' => 'object',
+                            'properties' => ['code' => ['type' => 'string'], 'label' => ['type' => 'string']],
+                        ],
+                    ],
+                ];
+            },
+        ]);
+
+        add_action('wp_enqueue_scripts', function () {
+            if (!WpmlCmp::canTranslateRuleStrings()) {
+                return;
+            }
+
+            if (is_cart() || is_checkout() || has_block('woocommerce/cart') || has_block('woocommerce/checkout')) {
+                wp_enqueue_script(
+                    'adp-wpml-coupon-labels',
+                    WC_ADP_PLUGIN_URL . '/BaseVersion/assets/js/wpml-coupon-labels.js',
+                    ['wc-blocks-checkout', 'wp-api-fetch'],
+                    WC_ADP_VERSION . '.' . filemtime(WC_ADP_PLUGIN_PATH . 'BaseVersion/assets/js/wpml-coupon-labels.js'),
+                    true
+                );
+                $language = apply_filters('wpml_current_language', null);
+                wp_localize_script('adp-wpml-coupon-labels', 'adpWpmlCouponLabels', [
+                    'language' => $language,
+                    'coupon_labels' => $this->getFrontendCouponLabels($language),
+                ]);
+            }
+        }, 20);
+    }
+
+    public function getBlockCouponLabels(): array
+    {
+        $labels = [];
+        $language = null;
+        if (isset($_SERVER['HTTP_X_ADP_WPML_LANGUAGE'])) {
+            $requestedLanguage = sanitize_text_field(wp_unslash($_SERVER['HTTP_X_ADP_WPML_LANGUAGE']));
+            if (preg_match('/^[a-zA-Z0-9_-]{1,35}$/', $requestedLanguage)) {
+                $language = $requestedLanguage;
+            }
+        }
+        if (WC()->cart) {
+            foreach (WC()->cart->get_applied_coupons() as $code) {
+                $translation = $this->getTranslatedCouponLabel(new WC_Coupon($code), $language);
+                if ($translation !== null) {
+                    $labels[] = ['code' => (string)$code, 'label' => wp_specialchars_decode(wp_strip_all_tags($translation))];
+                }
+            }
+        }
+        return ['coupon_labels' => $labels];
     }
 
     public function removeDeleteLinkForAdpCoupons()

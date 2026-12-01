@@ -61,6 +61,9 @@ class Updater
         '4.12.0' => array(
             'migrateSummaryTo_4_12_0',
         ),
+        '5.0.1' => array(
+            'migrateWcProductCacheTo_5_0_1',
+        ),
     );
 
     public static function update()

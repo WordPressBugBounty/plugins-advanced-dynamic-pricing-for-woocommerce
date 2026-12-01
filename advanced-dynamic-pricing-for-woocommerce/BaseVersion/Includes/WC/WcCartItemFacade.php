@@ -3,6 +3,7 @@
 namespace ADP\BaseVersion\Includes\WC;
 
 use ADP\BaseVersion\Includes\CartProcessor\ToPricingCartItemAdapter\SimpleToPricingCartItemAdapter;
+use ADP\BaseVersion\Includes\Cache\SerializesWithoutRuntimeProperties;
 use ADP\BaseVersion\Includes\Context;
 use ADP\BaseVersion\Includes\Context\Currency;
 use ADP\BaseVersion\Includes\Core\Cart\CartItem\Type\Basic\BasicCartItem;
@@ -21,6 +22,8 @@ defined('ABSPATH') or exit;
 
 class WcCartItemFacade
 {
+    use SerializesWithoutRuntimeProperties;
+
     const KEY_ADP = 'adp';
     const ADP_PARENT_CART_ITEM_KEY = 'original_key';
     const ADP_ATTRIBUTES_KEY = 'attr';
@@ -248,22 +251,13 @@ class WcCartItemFacade
 
     const NOT_CACHED_PROPERTIES = array('context', 'compareStrategy');
 
-    public function __serialize()
+    protected function lazyWcProductProperties(): array
     {
-        return array_diff_key(get_object_vars($this), array_flip(self::NOT_CACHED_PROPERTIES));
+        return array('product');
     }
 
-    public function __unserialize($data)
+    protected function restoreNotCachedProperties(): void
     {
-        foreach ($data as $property => $value) {
-            $pos      = strrpos($property, "\0");
-            $property = $pos === false ? $property : substr($property, $pos + 1);
-
-            if ( ! in_array($property, self::NOT_CACHED_PROPERTIES, true)) {
-                $this->$property = $value;
-            }
-        }
-
         $this->context         = adp_context();
         $this->compareStrategy = new CompareStrategy();
     }
@@ -370,7 +364,7 @@ class WcCartItemFacade
 
     public function __clone()
     {
-        $this->product = clone $this->product;
+        $this->product = clone $this->getProduct();
     }
 
     /**
@@ -389,14 +383,14 @@ class WcCartItemFacade
         $this->discounts     = array();
 
         if (count($this->priceAdjustments) > 0 && $this->compareStrategy->floatsAreEqual($this->newPrice,
-                $this->product->get_price('edit'))) {
+                $this->getProduct()->get_price('edit'))) {
             try {
-                $reflection = new ReflectionClass($this->product);
+                $reflection = new ReflectionClass($this->getProduct());
                 $property   = $reflection->getProperty('changes');
                 if (\PHP_VERSION_ID < 80100) {
                     $property->setAccessible(true);
                 }
-                $property->setValue($this->product, array());
+                $property->setValue($this->getProduct(), array());
             } catch (Exception $e) {
 
             }
@@ -423,7 +417,7 @@ class WcCartItemFacade
             self::KEY_VARIATION_ID => $this->variationId,
             self::KEY_VARIATION    => $this->variation,
             self::KEY_QTY          => $this->qty,
-            self::KEY_PRODUCT      => $this->product,
+            self::KEY_PRODUCT      => $this->lazyWcProduct('product'),
             self::KEY_DATA_HASH    => $this->dataHash,
             self::KEY_TAX_DATA     => $this->lineTaxData,
             self::KEY_SUBTOTAL     => $this->lineSubtotal,
@@ -443,7 +437,7 @@ class WcCartItemFacade
      */
     public function getProduct(): WC_Product
     {
-        return $this->product;
+        return $this->lazyWcProduct('product');
     }
 
     /**
@@ -452,6 +446,14 @@ class WcCartItemFacade
     public function getQty()
     {
         return $this->qty;
+    }
+
+    /**
+     * @return float
+     */
+    public function getNonZeroQty()
+    {
+        return ($this->qty==0) ? 1 : $this->qty;
     }
 
     /**
@@ -884,7 +886,7 @@ class WcCartItemFacade
     public function setNewPrice($newPrice)
     {
         $this->newPrice = floatval($newPrice);
-        $this->product->set_price($newPrice);
+        $this->getProduct()->set_price($newPrice);
     }
 
     /**

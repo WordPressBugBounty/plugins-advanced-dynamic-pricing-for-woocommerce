@@ -1,142 +1,139 @@
 jQuery(document).ready(function ($) {
-	var variable_id = jQuery('[name="product_id"]').val();
-	var available_ids = [];
-	var variable_bulk_table = "";
+	const TABLE_SELECTOR = '.wdp_bulk_table_content';
+	const FORM_SELECTOR = '.variations_form';
 
-	function get_table(product_id, updateBulkTable = false) {
+	// A page can hold many products (product grids), so everything is kept per product.
+	const parent_tables = {};
+	const pending_requests = {};
+	const ready_forms = new WeakSet();
 
-		if (typeof jQuery('.wdp_bulk_table_content').attr('data-available-ids') !== 'undefined') {
-			available_ids = JSON.parse(jQuery('.wdp_bulk_table_content').attr('data-available-ids'));
+	// The first id is the product itself, the others are its variations.
+	function available_ids(wrapper) {
+		return $(wrapper).data('available-ids') || [];
+	}
+
+	// A product can be on the page twice (e.g. its quick view on its own page), so the form updates the tables
+	// in its own product block. The tables printed outside of product blocks ("Above/Below product") are shared.
+	function find_wrappers(product_id, form) {
+		const $wrappers = $(TABLE_SELECTOR).filter(function () {
+			return available_ids(this).includes(product_id);
+		});
+		const product_block = $(form).closest('.product')[0];
+		if (!product_block) {
+			return $wrappers;
 		}
 
-		if (available_ids.indexOf(parseInt(product_id)) === -1) {
+		const $own_wrappers = $wrappers.filter(function () {
+			return product_block.contains(this);
+		});
+
+		return $own_wrappers.length > 0 ? $own_wrappers : $wrappers.filter(function () {
+			return $(this).closest('.product').length === 0;
+		});
+	}
+
+	function show_table($wrappers, html) {
+		$wrappers.html($(html).children()).trigger('update');
+	}
+
+	function selected_attributes(parent_id, form) {
+		const attributes = {};
+		const $form = form ? $(form).closest('form') : $('form.variations_form[data-product_id="' + parent_id + '"]');
+
+		$form.find('select[data-attribute_name]').each(function () {
+			attributes[$(this).attr('data-attribute_name')] = $(this).val();
+		});
+
+		return attributes;
+	}
+
+	function get_table(product_id, form = null, force_request = false) {
+		product_id = parseInt(product_id);
+
+		const $wrappers = find_wrappers(product_id, form);
+		if ($wrappers.length === 0) {
 			return;
 		}
 
-		if (product_id === variable_id && variable_bulk_table && !updateBulkTable) {
-			jQuery('.wdp_bulk_table_content').html(variable_bulk_table)
-			return true;
+		const parent_id = available_ids($wrappers)[0];
+		if (product_id === parent_id && parent_tables[parent_id] && !force_request) {
+			show_table($wrappers, parent_tables[parent_id]);
+			return;
 		}
 
-		let attributes = {};
-
-		jQuery('form.variations_form[data-product_id=' + variable_id + '] select').each(function (index, item) {
-			if (jQuery(item).attr("data-attribute_name")) {
-				attributes[jQuery(item).attr("data-attribute_name")] = jQuery(this).val();
-			}
-		});
-
-		var data = {
+		const data = {
 			action: 'get_table_with_product_bulk_table',
-			product_id: parseInt(product_id),
-			attributes: attributes,
-			...jQuery('form.cart').triggerHandler('wdp_get_custom_data')
+			product_id: product_id,
+			attributes: selected_attributes(parent_id, form),
+			...$('form.cart').triggerHandler('wdp_get_custom_data')
 		};
 
-		return jQuery.ajax({
+		const request_key = JSON.stringify(data);
+		if (pending_requests[request_key]) {
+			return;
+		}
+		pending_requests[request_key] = true;
+
+		$.ajax({
 			url: script_data.ajaxurl,
 			data: data,
 			dataType: 'json',
 			type: 'POST',
 			success: function (response) {
-				if (response.success) {
-					jQuery('.wdp_bulk_table_content').each(function (_, item) {
-						let jQItem = jQuery(item);
-						let availableIds = JSON.parse(jQItem.attr('data-available-ids'));
-
-						if (availableIds.indexOf(parseInt(product_id)) === -1) {
-							return;
-						}
-
-						jQItem.html(jQuery(response.data).children()).trigger('update');
-					});
-					init_custom_event();
-					if (product_id === variable_id) {
-						variable_bulk_table = response.data;
+				if (!response.success) {
+					if (product_id !== parent_id) {
+						get_table(parent_id, form);
 					}
-				} else {
-					get_table(variable_id);
+					return;
 				}
 
+				show_table(find_wrappers(product_id, form), response.data);
+				if (product_id === parent_id) {
+					parent_tables[parent_id] = response.data;
+				}
 			},
-			error: function (response) {
-				get_table(variable_id);
+			error: function () {
+				if (product_id !== parent_id) {
+					get_table(parent_id, form);
+				}
+			},
+			complete: function () {
+				delete pending_requests[request_key];
 			}
 		});
 	}
 
-	function init_custom_event() {
-		jQuery('.wdp_bulk_table_content').on('get_table', function (e, $obj_id) {
-			if (typeof $obj_id === 'undefined' || !$obj_id) {
-				get_table(variable_id);
-			} else {
-				get_table($obj_id);
-			}
-		});
-	}
-
-	function init_events() {
-		if (jQuery('.wdp_bulk_table_content').length > 0) {
-			jQuery('.variations_form').on('found_variation', { variationForm: this },
-				function (event, variation) {
-					if (typeof variation === 'undefined') {
-						get_table(variable_id);
-						return true;
-					}
-					get_table(variation.variation_id);
-					return true;
-				})
-				.on('click', '.reset_variations',
-					{ variationForm: this },
-					function (event, variation) {
-						get_table(variable_id);
-						return true;
-					})
-				.on('reset_data',
-					function (event) {
-						get_table(variable_id);
-						return true;
-					});
-
-			jQuery('form.cart').on('adp_found_variation', function (e, { product_id, variation_id}) {
-				get_table(variation_id || product_id, true);
-				return true;
-			});
-
-			init_custom_event();
-		}
-
-	}
-
+	// The filter wdp_bulk_table_js_init_trigger names an event for the cases when wc_variation_form can be missed
+	// (e.g. this script is loaded late): after that event all forms on the page are ready.
 	if (script_data.js_init_trigger) {
 		$(document).on(script_data.js_init_trigger, function () {
-			init_events();
+			$(FORM_SELECTOR).each(function () {
+				ready_forms.add(this);
+			});
 		});
 	}
 
-	jQuery('form.cart').on('adp_variations_form', function() {
-		init_events();
-	});
-
-	setTimeout(function () {
-		jQuery('.variations_form').on("wc_variation_form", function () {
-			init_events();
+	// Delegated handlers also work for the forms and the tables added to the page later (quick view of a theme).
+	$(document)
+		// WooCommerce fires it after the initial check of the form. The events of that check are skipped:
+		// the table printed by the server already matches the initial state of the form.
+		.on('wc_variation_form', FORM_SELECTOR, function () {
+			ready_forms.add(this);
 		})
-	}, 0);
-
-  function watchForQuickView() {
-    let observer = new MutationObserver(function (mutations) {
-      mutations.forEach(function (mutation) {
-        mutation.addedNodes.forEach(function (node) {
-          if ($(node).hasClass('product-lightbox-inner') || $(node).find('.product-lightbox-inner').length) {
-            init_events();
-          }
-        });
-      });
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-  }
-
-  watchForQuickView();
-
+		.on('found_variation', FORM_SELECTOR, function (event, variation) {
+			if (ready_forms.has(this)) {
+				get_table(variation ? variation.variation_id : $(this).attr('data-product_id'), this);
+			}
+		})
+		.on('reset_data', FORM_SELECTOR, function () {
+			if (ready_forms.has(this)) {
+				get_table($(this).attr('data-product_id'), this);
+			}
+		})
+		.on('adp_found_variation', 'form.cart', function (event, { product_id, variation_id }) {
+			get_table(variation_id || product_id, this, true);
+		})
+		.on('get_table', TABLE_SELECTOR, function (event, product_id) {
+			get_table(product_id || available_ids(this)[0]);
+		});
 });

@@ -7,6 +7,7 @@ use ADP\BaseVersion\Includes\Database\Models\Rule;
 use ADP\BaseVersion\Includes\Helpers\Helpers;
 use ADP\ProVersion\Includes\Core\Rule\CartCondition\Impl\ShippingState;
 use ADP\BaseVersion\Includes\Cache\CacheHelper;
+use ADP\BaseVersion\Includes\Compatibility\Wpml\WpmlCmp;
 class RuleRepository implements RuleRepositoryInterface {
 
     /**
@@ -319,7 +320,8 @@ class RuleRepository implements RuleRepositoryInterface {
                 return $ruleFilters;
             }, $filters_to_check);
             if ($sellerRulesExist) {
-                $productSellers = array_column(Helpers::getUsers(array()), 'id');
+                $product = get_post((int)$args['product']);
+                $productSellers = $product && (int)$product->post_author > 0 ? array((int)$product->post_author) : array();
             }
             if ($customFieldsRuleExist) {
                 $customFields = array_column(Helpers::getProductCustomFields($args['product']),
@@ -639,16 +641,23 @@ class RuleRepository implements RuleRepositoryInterface {
         if ($id = $rule->id) {
             $where  = array('id' => $id);
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-            $wpdb->update($table, $data, $where);
+            if ($wpdb->update($table, $data, $where) !== false) {
+                WpmlCmp::registerRuleStrings($id, $rule);
+            }
             do_action("adp_rule_updated", $id, $data);
 
             return $id;
         } else {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-            $wpdb->insert($table, $data);
-            do_action("adp_rule_added", $wpdb->insert_id, $data);
+            if ($wpdb->insert($table, $data) === false) {
+                return 0;
+            }
 
-            return $wpdb->insert_id;
+            $id = $wpdb->insert_id;
+            WpmlCmp::registerRuleStrings($id, $rule);
+            do_action("adp_rule_added", $id, $data);
+
+            return $id;
         }
     }
 

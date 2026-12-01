@@ -1,0 +1,28 @@
+<wpml-config>
+    <admin-texts>
+        <key name="wdp_settings">
+            <key name="message_template_after_add_free_product" />
+            <key name="default_fee_name" />
+            <key name="cart_message_when_wc_coupon_removed" />
+            <key name="cart_message_when_wc_coupon_cant_apply" />
+            <key name="price_html_template" />
+            <key name="replace_price_with_min_bulk_price_template" />
+            <key name="replace_price_with_min_bulk_price_category_template" />
+
+            <key name="message_template_after_add_auto_added_product" />
+            <key name="message_template_number_of_available_gifts" />
+            <key name="message_template_warning_customer_doesnt_select_all_require_items" />
+            <key name="notice_if_gift_is_out_of_stock" />
+            <key name="total_price_for_product_template" />
+            <key name="item_amount_saved_in_cart_template" />
+            <key name="zero_price_items_cart_template" />
+            <key name="zero_price_items_cart_subtotal_template" />
+            <key name="zero_price_items_mini_cart_template" />
+            <key name="zero_price_items_checkout_template" />
+            <key name="replace_price_with_min_variation_price_template" />
+            <key name="replace_price_with_min_variation_price_category_template" />
+            <key name="replace_price_with_min_variation_price_product_template" />
+            <key name="replace_price_with_min_bulk_price_product_template" />
+        </key>
+    </admin-texts>
+</wpml-config>

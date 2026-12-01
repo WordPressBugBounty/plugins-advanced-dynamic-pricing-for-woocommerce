@@ -16,6 +16,8 @@ defined('ABSPATH') or exit;
 
 class FeeAmountRepeatable extends AbstractCartAdjustment implements FeeCartAdj, CartAdjustment, CartAdjUsingCollection
 {
+    use WpmlFeeName;
+
     /**
      * @var float
      */
@@ -120,6 +122,7 @@ class FeeAmountRepeatable extends AbstractCartAdjustment implements FeeCartAdj, 
      */
     public function applyToCartWithItems($rule, $cart, $itemsCollection)
     {
+        $feeName = $this->getTranslatedFeeName($rule->getId());
         $context   = $cart->getContext()->getGlobalContext();
         $tax_class = ! empty($this->feeTaxClass) ? $this->feeTaxClass : "";
 
@@ -128,7 +131,7 @@ class FeeAmountRepeatable extends AbstractCartAdjustment implements FeeCartAdj, 
                 new Fee(
                     $context,
                     Fee::TYPE_FIXED_VALUE,
-                    $this->feeName,
+                    $feeName,
                     $this->feeValue,
                     $tax_class,
                     $rule->getId()
@@ -148,6 +151,7 @@ class FeeAmountRepeatable extends AbstractCartAdjustment implements FeeCartAdj, 
      */
     public function applyToCartWithSets($rule, $cart, $setCollection)
     {
+        $feeName = $this->getTranslatedFeeName($rule->getId());
         $context  = $cart->getContext()->getGlobalContext();
         $taxClass = ! empty($this->feeTaxClass) ? $this->feeTaxClass : "";
 
@@ -156,7 +160,7 @@ class FeeAmountRepeatable extends AbstractCartAdjustment implements FeeCartAdj, 
                 new Fee(
                     $context,
                     Fee::TYPE_FIXED_VALUE,
-                    $this->feeName,
+                    $feeName,
                     $this->feeValue,
                     $taxClass,
                     $rule->getId()

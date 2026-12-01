@@ -28,7 +28,9 @@ class CompareStrategy
 
     public function formatFloat($f)
     {
-        return number_format(floatval($f), $this->context->getPriceDecimals(),".","");
+        $decimals = $this->context->getPriceDecimals();
+
+        return number_format(round(floatval($f), $decimals + 4), $decimals, ".", "");
     }
 
     /**

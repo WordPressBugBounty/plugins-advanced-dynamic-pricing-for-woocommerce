@@ -46,6 +46,11 @@ class Database
             '_tax_status',
             '_tax_class',
             '_sku',
+            '_stock_status',
+            '_manage_stock',
+            '_backorders',
+            '_stock',
+            '_thumbnail_id',
         );
         $requiredKeys = "'" . implode("','", $requiredKeys) . "'";
         $parentId     = absint($parentId);
@@ -90,6 +95,10 @@ class Database
             '_tax_status',
             '_tax_class',
             '_sku',
+            '_stock_status',
+            '_manage_stock',
+            '_backorders',
+            '_stock',
         );
         $requiredKeys = "'" . implode("','", $requiredKeys) . "'";
         // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $requiredKeys is a hardcoded whitelist, $productId is bound via $wpdb->prepare()

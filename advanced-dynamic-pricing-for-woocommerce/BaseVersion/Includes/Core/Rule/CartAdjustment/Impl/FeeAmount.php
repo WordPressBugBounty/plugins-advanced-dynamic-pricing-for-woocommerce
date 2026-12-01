@@ -11,6 +11,8 @@ defined('ABSPATH') or exit;
 
 class FeeAmount extends AbstractCartAdjustment implements FeeCartAdj, CartAdjustment
 {
+    use WpmlFeeName;
+
     /**
      * @var float
      */
@@ -105,7 +107,7 @@ class FeeAmount extends AbstractCartAdjustment implements FeeCartAdj, CartAdjust
             new Fee(
                 $context,
                 Fee::TYPE_FIXED_VALUE,
-                $this->feeName,
+                $this->getTranslatedFeeName($rule->getId()),
                 $this->feeValue,
                 $this->feeTaxClass,
                 $rule->getId()

@@ -91,7 +91,12 @@ class FreeCartItemChoicesSuitability
             }
 
             $currentProduct = $products[$currentIndex];
-            $qtyToAdd = $ruleUsedStock->getQtyAvailableForSale($currentProduct->get_id(), 1, $currentProduct->get_parent_id());
+
+            $selectedQty = $result[md5($currentProduct->get_id())][1] ?? 0;
+            $availableQty = $ruleUsedStock->getQtyAvailableForSale(
+                $currentProduct->get_id(), $selectedQty + 1, $currentProduct->get_parent_id()
+            );
+            $qtyToAdd = max(0.0, $availableQty - $selectedQty);
 
             if ( ! isset($result[md5($currentProduct->get_id())]) ) {
                 $result[md5($currentProduct->get_id())] = array($currentProduct->get_id(), 0, false, false);

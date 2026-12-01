@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Dynamic Pricing for WooCommerce (Pro)\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-19 06:03+0000\n"
+"POT-Creation-Date: 2026-11-30 13:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: \n"
@@ -58,11 +58,12 @@ msgstr ""
 #: BaseVersion/Includes/Compatibility/WcPgCurrencyCmp.php:46
 #: BaseVersion/Includes/Compatibility/PDFProductVouchersCmp.php:42
 #: BaseVersion/Includes/Compatibility/WcSubscriptionsCmp.php:64
+#: BaseVersion/Includes/Compatibility/FlexibleSubscriptionsCmp.php:35
 #: BaseVersion/Includes/Compatibility/AlgWcCurrencySwitcherCmp.php:41
 #: BaseVersion/Includes/Compatibility/VillaThemeMultiCurrencyCmp.php:41
 #: BaseVersion/Includes/Compatibility/WoocsCmp.php:47
 #: BaseVersion/Includes/Compatibility/AeliaSwitcherCmp.php:42
-#: BaseVersion/Includes/Compatibility/Wpml/WpmlCmp.php:104
+#: BaseVersion/Includes/Compatibility/Wpml/WpmlCmp.php:201
 #, php-format
 msgid "%1$s should not be called earlier the %2$s action."
 msgstr ""
@@ -151,11 +152,11 @@ msgstr ""
 msgid "="
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:217
+#: BaseVersion/Includes/Helpers/Helpers.php:221
 msgid "[All zones]"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:233
+#: BaseVersion/Includes/Helpers/Helpers.php:237
 msgid "[Rest of the World]"
 msgstr ""
 
@@ -222,11 +223,11 @@ msgstr ""
 msgid "Add fixed discount to each item line affected by rule *"
 msgstr ""
 
-#: BaseVersion/Includes/Core/Rule/CartAdjustment/Impl/FeeAmountRepeatable.php:41
+#: BaseVersion/Includes/Core/Rule/CartAdjustment/Impl/FeeAmountRepeatable.php:43
 msgid "Add fixed fee on each rule execution *"
 msgstr ""
 
-#: BaseVersion/Includes/Core/Rule/CartAdjustment/Impl/FeeAmountRepeatableSetsCount.php:41
+#: BaseVersion/Includes/Core/Rule/CartAdjustment/Impl/FeeAmountRepeatableSetsCount.php:43
 msgid "Add fixed fee to each item line affected by rule *"
 msgstr ""
 
@@ -411,19 +412,19 @@ msgstr ""
 msgid "Advanced Dynamic Pricing for WooCommerce is available"
 msgstr ""
 
-#: BaseVersion/Includes/Loader.php:131
+#: BaseVersion/Includes/Loader.php:142
 msgid "Advanced Dynamic Pricing for WooCommerce requires active WooCommerce!"
 msgstr ""
 
 #. A message about the need for a specific php version
-#: BaseVersion/Includes/Loader.php:125
+#: BaseVersion/Includes/Loader.php:136
 #, php-format
 msgid ""
 "Advanced Dynamic Pricing for WooCommerce requires PHP version %s or later."
 msgstr ""
 
 #. A message about the need for a specific php version
-#: BaseVersion/Includes/Loader.php:138
+#: BaseVersion/Includes/Loader.php:149
 #, php-format
 msgid ""
 "Advanced Dynamic Pricing for WooCommerce requires WooCommerce version %s or "
@@ -499,7 +500,7 @@ msgstr ""
 msgid "AlgolPlus"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:206
+#: BaseVersion/Includes/Helpers/Helpers.php:210
 #: BaseVersion/views/admin_page/tabs/rules.php:31
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Tools.php:476
 msgid "All"
@@ -628,7 +629,7 @@ msgstr ""
 msgid "Apply to unmodified cart items only"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:478
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:479
 msgid "Are you sure to delete the selected rules?"
 msgstr ""
 
@@ -672,7 +673,7 @@ msgstr ""
 msgid "Auto (2500 if the model takes it)"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:588
+#: BaseVersion/Includes/Helpers/Helpers.php:592
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:585
 msgid "Auto add to cart"
 msgstr ""
@@ -712,51 +713,51 @@ msgstr ""
 msgid "Based on"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:550
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:551
 msgid "Based on all items in the cart"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:535
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:680
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:781
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:536
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:681
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:782
 msgid "Based on all matched products"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:652
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:760
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:653
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:761
 msgid "Based on cart position"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:626
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:734
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:627
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:735
 msgid "Based on product"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:565
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:566
 msgid "Based on product categories in all cart"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:665
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:666
 msgid "Based on product meta data"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:581
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:693
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:582
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:694
 msgid "Based on selected categories in all cart"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:597
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:707
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:598
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:708
 msgid "Based on selected products in all cart"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:613
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:721
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:614
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:722
 msgid "Based on sets"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:639
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:747
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:640
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:748
 msgid "Based on variation"
 msgstr ""
 
@@ -840,7 +841,7 @@ msgstr ""
 msgid "Bulk deal"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:586
+#: BaseVersion/Includes/Helpers/Helpers.php:590
 msgid "Bulk mode"
 msgstr ""
 
@@ -973,7 +974,7 @@ msgstr ""
 msgid "cart adjustment"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:589
+#: BaseVersion/Includes/Helpers/Helpers.php:593
 msgid "Cart adjustments"
 msgstr ""
 
@@ -1124,7 +1125,7 @@ msgstr ""
 msgid "Compatibility"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:590
+#: BaseVersion/Includes/Helpers/Helpers.php:594
 msgid "Conditions"
 msgstr ""
 
@@ -1443,7 +1444,7 @@ msgstr ""
 msgid "Discount message (Pricing)"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:591
+#: BaseVersion/Includes/Helpers/Helpers.php:595
 msgid "Discount messages"
 msgstr ""
 
@@ -1514,7 +1515,7 @@ msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:112
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:150
-msgid "Don't change product price and show discount as coupon"
+msgid "Don't change product price, show discount as coupon"
 msgstr ""
 
 #: BaseVersion/Includes/Settings/OptionsInstaller.php:445
@@ -1586,7 +1587,7 @@ msgstr ""
 #: BaseVersion/Includes/Debug/ReporterAjax.php:81
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:58
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:99
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:58
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:59
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Tools.php:79
 msgid "Error"
 msgstr ""
@@ -1677,7 +1678,7 @@ msgid "File must contain one rule or more."
 msgstr ""
 
 #. not used in code, we need it to make .pot correctly
-#: BaseVersion/Includes/Helpers/Helpers.php:583
+#: BaseVersion/Includes/Helpers/Helpers.php:587
 msgid "Filter by products"
 msgstr ""
 
@@ -1706,17 +1707,17 @@ msgstr ""
 msgid "Fixed discount"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:474
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:792
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:475
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:793
 msgid "Fixed discount for item"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:476
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:800
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:477
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:801
 msgid "Fixed discount for set"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:807
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:808
 msgid "Fixed discount for the range"
 msgstr ""
 
@@ -1728,7 +1729,7 @@ msgstr ""
 msgid "Fixed discounts with the same name are grouped in the cart."
 msgstr ""
 
-#: BaseVersion/Includes/Core/Rule/CartAdjustment/Impl/FeeAmount.php:36
+#: BaseVersion/Includes/Core/Rule/CartAdjustment/Impl/FeeAmount.php:38
 msgid "Fixed fee, once"
 msgstr ""
 
@@ -1740,21 +1741,21 @@ msgstr ""
 msgid "Fixed price"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:847
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:848
 msgid "Fixed price by the formula"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:475
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:823
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:476
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:824
 msgid "Fixed price for item"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:477
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:831
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:478
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:832
 msgid "Fixed price for set"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:839
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:840
 msgid "Fixed price for the range"
 msgstr ""
 
@@ -1794,7 +1795,7 @@ msgstr ""
 msgid "Frequently Created Rules"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:292
+#: BaseVersion/Includes/Helpers/Helpers.php:296
 msgid "Friday"
 msgstr ""
 
@@ -1832,7 +1833,7 @@ msgstr ""
 msgid "Gifted!"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:587
+#: BaseVersion/Includes/Helpers/Helpers.php:591
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:537
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:172
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:582
@@ -1862,7 +1863,7 @@ msgstr ""
 msgid "Go to Pro"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:101
+#: BaseVersion/Includes/Helpers/Helpers.php:105
 msgid "Guest"
 msgstr ""
 
@@ -2052,7 +2053,7 @@ msgstr ""
 #: BaseVersion/Includes/Debug/ReporterAjax.php:80
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:57
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:98
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:57
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:58
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Tools.php:78
 msgid "Invalid nonce specified"
 msgstr ""
@@ -2109,7 +2110,7 @@ msgstr ""
 msgid "Limit discount to amount"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:593
+#: BaseVersion/Includes/Helpers/Helpers.php:597
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:543
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:598
 msgid "Limits"
@@ -2206,7 +2207,7 @@ msgstr ""
 msgid "modified by other pricing rules"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:288
+#: BaseVersion/Includes/Helpers/Helpers.php:292
 msgid "Monday"
 msgstr ""
 
@@ -2370,7 +2371,7 @@ msgstr ""
 msgid "Offer message."
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:592
+#: BaseVersion/Includes/Helpers/Helpers.php:596
 msgid "Offer to buy more"
 msgstr ""
 
@@ -2475,7 +2476,7 @@ msgstr ""
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:317
 #: BaseVersion/views/admin_page/tabs/rules/templates.php:471
 #: BaseVersion/views/admin_page/tabs/rules/templates.php:586
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:815
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:816
 #: BaseVersion/Includes/Core/Rule/CartAdjustment/Impl/DiscountPercentage.php:37
 msgid "Percentage discount"
 msgstr ""
@@ -2589,7 +2590,7 @@ msgstr ""
 msgid "Product Discount"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:584
+#: BaseVersion/Includes/Helpers/Helpers.php:588
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:531
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:576
 msgid "Product discounts"
@@ -2773,7 +2774,7 @@ msgstr ""
 msgid "Products"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:855
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:856
 #: BaseVersion/Includes/Core/Rule/CartCondition/Impl/ProductCustomFieldsAll.php:47
 #: BaseVersion/Includes/Core/Rule/CartCondition/Impl/ProductAttributesAll.php:47
 #: BaseVersion/Includes/Core/Rule/CartCondition/Impl/ProductTagsAll.php:47
@@ -2812,12 +2813,12 @@ msgid "qty"
 msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/templates.php:493
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:482
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:483
 msgid "qty from"
 msgstr ""
 
 #: BaseVersion/views/admin_page/tabs/rules/templates.php:498
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:483
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:484
 msgid "qty to"
 msgstr ""
 
@@ -2882,7 +2883,7 @@ msgstr ""
 msgid "Remove all data on uninstall"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:472
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:473
 msgid "Remove rule?"
 msgstr ""
 
@@ -2890,7 +2891,7 @@ msgstr ""
 msgid "Remove this rule from the conversation"
 msgstr ""
 
-#: BaseVersion/Includes/CartProcessor/CartProcessor.php:1285
+#: BaseVersion/Includes/CartProcessor/CartProcessor.php:1292
 msgid "Removed {{qty}} free {{product_name}}"
 msgstr ""
 
@@ -2950,7 +2951,7 @@ msgstr ""
 msgid "role discount settings"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:585
+#: BaseVersion/Includes/Helpers/Helpers.php:589
 #: BaseVersion/views/admin_page/tabs/rules/persistent_rule.php:533
 #: BaseVersion/views/admin_page/tabs/rules/rule.php:578
 msgid "Role discounts"
@@ -2995,7 +2996,7 @@ msgstr ""
 #: BaseVersion/templates/reporter/main.php:24
 #: BaseVersion/Includes/Debug/DebugBar.php:69
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Options.php:279
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:97
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:98
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Tools.php:63
 #: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Tools.php:488
 msgid "Rules"
@@ -3031,7 +3032,7 @@ msgstr ""
 msgid "Same variation only"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:293
+#: BaseVersion/Includes/Helpers/Helpers.php:297
 msgid "Saturday"
 msgstr ""
 
@@ -3116,39 +3117,39 @@ msgid ""
 msgstr ""
 
 #. Long number of characters
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:446
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:447
 msgctxt "select2 msg when input is too long"
 msgid "Please delete %d character"
 msgstr ""
 
 #. Short number of characters
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:440
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:441
 msgctxt "select2 msg when input is too short"
 msgid "Please enter %d or more characters"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:451
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:452
 msgctxt "select2 msg when it get error while loading"
 msgid "The results could not be loaded"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:456
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:457
 msgctxt "select2 msg when loading more"
 msgid "Loading more results…"
 msgstr ""
 
 #. Max items selected
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:462
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:463
 msgctxt "select2 msg when max items selected"
 msgid "You can only select %d item"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:434
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:435
 msgctxt "select2 msg when results wasn't found"
 msgid "no results"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:467
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:468
 msgctxt "select2 msg when searching"
 msgid "Searching…"
 msgstr ""
@@ -3352,7 +3353,7 @@ msgid "SKUs"
 msgstr ""
 
 #: BaseVersion/Includes/AdminExtensions/Ajax.php:216
-#: BaseVersion/Includes/AdminExtensions/AdminPage/AdminPageFilterTitles.php:318
+#: BaseVersion/Includes/AdminExtensions/AdminPage/AdminPageFilterTitles.php:321
 msgid "Slug"
 msgstr ""
 
@@ -3428,19 +3429,19 @@ msgstr ""
 msgid "Subtotal (inc. VAT)"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:863
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:864
 msgid "Sum"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:484
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:485
 msgid "sum from"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:485
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:486
 msgid "sum to"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:287
+#: BaseVersion/Includes/Helpers/Helpers.php:291
 msgid "Sunday"
 msgstr ""
 
@@ -3574,7 +3575,7 @@ msgctxt ""
 msgid "this option is always on for the %1$s and %2$s plugins."
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:291
+#: BaseVersion/Includes/Helpers/Helpers.php:295
 msgid "Thursday"
 msgstr ""
 
@@ -3636,7 +3637,7 @@ msgstr ""
 msgid "trigger"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:289
+#: BaseVersion/Includes/Helpers/Helpers.php:293
 msgid "Tuesday"
 msgstr ""
 
@@ -3866,7 +3867,7 @@ msgstr ""
 msgid "WDP Coupon (exact item application)"
 msgstr ""
 
-#: BaseVersion/Includes/Helpers/Helpers.php:290
+#: BaseVersion/Includes/Helpers/Helpers.php:294
 msgid "Wednesday"
 msgstr ""
 
@@ -3884,15 +3885,15 @@ msgstr ""
 msgid "weeks"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:871
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:872
 msgid "Weight"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:486
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:487
 msgid "weight from"
 msgstr ""
 
-#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:487
+#: BaseVersion/Includes/AdminExtensions/AdminPage/Tabs/Rules.php:488
 msgid "weight to"
 msgstr ""
 

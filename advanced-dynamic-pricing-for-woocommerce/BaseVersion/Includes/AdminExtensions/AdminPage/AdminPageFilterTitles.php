@@ -163,6 +163,9 @@ class AdminPageFilterTitles
                     if ($condition['type'] === 'specific' && isset($condition['options'][2])) {
                         $value                       = $condition['options'][2];
                         $filtersByType['users_list'] = array_merge($filtersByType['users_list'], (array)$value);
+                    } elseif ($condition['type'] === 'customer_users' && isset($condition['options'][ListComparisonCondition::COMPARISON_LIST_KEY])) {
+                        $value                       = $condition['options'][ListComparisonCondition::COMPARISON_LIST_KEY];
+                        $filtersByType['users_list'] = array_merge($filtersByType['users_list'], (array)$value);
                     } elseif ($condition['type'] === ProductAttributesAll::getType() && isset($condition['options'][ListComparisonCondition::COMPARISON_LIST_KEY])) {
                         $value                               = $condition['options'][ListComparisonCondition::COMPARISON_LIST_KEY];
                         $filtersByType['product_attributes'] = array_merge($filtersByType['product_attributes'],
@@ -342,10 +345,12 @@ class AdminPageFilterTitles
         }
 
         // type 'users_list'
-        $attributes           = Helpers::getUsers($filtersByType['users_list']);
         $result['users_list'] = array();
-        foreach ($attributes as $attribute) {
-            $result['users_list'][$attribute['id']] = $attribute['text'];
+        $userIds = array_values(array_unique($filtersByType['users_list']));
+        if (! empty($userIds)) {
+            foreach (Helpers::getUsers($userIds) as $user) {
+                $result['users_list'][$user['id']] = $user['text'];
+            }
         }
 
         // type 'cart_coupons'

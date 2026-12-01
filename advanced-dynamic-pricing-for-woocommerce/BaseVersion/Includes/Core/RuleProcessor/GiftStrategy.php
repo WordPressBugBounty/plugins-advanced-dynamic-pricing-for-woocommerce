@@ -151,6 +151,17 @@ class GiftStrategy
             $maxAmountForGiftsLeft = (new WcTaxFunctions())->getBasePrice($maxAmountForGiftsLeft);
         }
 
+        if ($this->addFixedItemGifts(
+            $freeCartItemsByHash,
+            $mapIsTmpItemsByHash,
+            $cart,
+            $itemIndexes,
+            $attemptCount,
+            $maxAmountForGiftsLeft
+        )) {
+            $attemptCount = 0;
+        }
+
         $index = 0;
         while ($index < $attemptCount) {
             $index++;
@@ -215,6 +226,94 @@ class GiftStrategy
                 $cart->addToCart($freeCartItem);
             }
         }
+    }
+
+    /**
+     * @param array<int, array<int,FreeCartItem>> $freeCartItemsByHash
+     * @param array<string,bool> $mapIsTmpItemsByHash
+     * @param Cart $cart
+     * @param array $itemIndexes
+     * @param float $attemptCount
+     * @param float|null $maxAmountForGiftsLeft
+     * @param float|null $maxAmountForGift
+     * @return bool
+     */
+    protected function addFixedItemGifts(&$freeCartItemsByHash, &$mapIsTmpItemsByHash, $cart, array $itemIndexes, $attemptCount, $maxAmountForGiftsLeft, $maxAmountForGift = null) {
+        $rule = $this->rule;
+        if ($attemptCount <= 1 || floor($attemptCount) !== (float) $attemptCount
+            || $rule->getItemGiftStrategy() !== $rule::BASED_ON_LIMIT_STRATEGY
+            || $maxAmountForGift !== null || $maxAmountForGiftsLeft !== null
+            || count($itemIndexes) !== 1
+        ) {
+            return false;
+        }
+
+        $fixedGifts = $this->collectFixedItemGifts($rule->getItemGiftsCollection()->asArray(), $attemptCount);
+        if (!$fixedGifts) {
+            return false;
+        }
+
+        $item = $itemIndexes[0]['item'];
+        $isTemporary = $item->hasAttr(CartItemAttributeEnum::TEMPORARY());
+        foreach ($fixedGifts as $giftIndex => [$gift, $product, $requiredQty]) {
+            if (!$product->is_purchasable()) {
+                continue;
+            }
+
+            $choices = $this->convertGiftToFreeCartItemChoices($gift, [$item]);
+            $hash = $choices->generateHash($rule, $giftIndex, $gift);
+            $productId = $product->get_id();
+            $availableQty = $this->ruleUsedStock->getQtyAvailableForSale($productId, $requiredQty);
+
+            $mapIsTmpItemsByHash[$hash] = $isTemporary;
+            $this->addAvailableFreeItems($freeCartItemsByHash, $hash, $cart, [
+                [$productId, $availableQty, $availableQty < $requiredQty],
+            ]);
+        }
+
+        return true;
+    }
+
+    /**
+     * @return array<int, array{Gift, \WC_Product, float}>
+     */
+    private function collectFixedItemGifts(array $gifts, $attemptCount)
+    {
+        $fixedGifts = [];
+        $productIds = [];
+        foreach ($gifts as $gift) {
+            $giftQty = $gift->getQty();
+            $choices = array_values($gift->getChoices());
+            if ($giftQty <= 0 || floor($giftQty) !== $giftQty
+                || !$gift->getMode()->equals(GiftModeEnum::GIFTABLE_PRODUCTS())
+                || count($choices) !== 1
+                || !$choices[0]->getType()->equals(GiftChoiceTypeEnum::PRODUCT())
+                || !$choices[0]->getMethod()->equals(GiftChoiceMethodEnum::IN_LIST())
+            ) {
+                return [];
+            }
+
+            $ids = $choices[0]->getValues();
+            if (count($ids) !== 1) {
+                return [];
+            }
+
+            $productId = (int) reset($ids);
+            $requiredQty = $giftQty * $attemptCount;
+            if (!$productId || isset($productIds[$productId]) || !is_finite($requiredQty)) {
+                return [];
+            }
+
+            $product = CacheHelper::getWcProduct($productId);
+            if (!$product || $product->get_parent_id()) {
+                return [];
+            }
+
+            $productIds[$productId] = true;
+            $fixedGifts[] = [$gift, $product, $requiredQty];
+        }
+
+        return $fixedGifts;
     }
 
     /**
@@ -509,6 +608,11 @@ class GiftStrategy
             $maxAmountForGift
         );
 
+        $this->addAvailableFreeItems($freeCartItemsByHash, $hash, $cart, $readyList);
+    }
+
+    protected function addAvailableFreeItems(&$freeCartItemsByHash, $hash, $cart, array $readyList)
+    {
         if ( ! isset($freeCartItemsByHash[$hash])) {
             $freeCartItemsByHash[$hash] = array();
         }

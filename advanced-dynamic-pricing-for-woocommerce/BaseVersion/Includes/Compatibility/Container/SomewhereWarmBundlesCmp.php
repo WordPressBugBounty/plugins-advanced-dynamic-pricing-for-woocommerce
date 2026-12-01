@@ -42,6 +42,25 @@ class SomewhereWarmBundlesCmp extends AbstractContainerCompatibility
         }, 10, 2);
 
         if ($this->context->getCompatibilityOption("enable_wc_product_bundles_cmp", true)) {
+            add_filter('adp_get_wc_sale_price', function ($salePrice, $product, $item) {
+                if ($salePrice === null || !($product instanceof \WC_Product_Bundle) || !($item instanceof ContainerCartItem)) {
+                    return $salePrice;
+                }
+
+                $currencyController = $this->context->currencyController;
+                if (!$currencyController->isCurrencyChanged()) {
+                    return $salePrice;
+                }
+
+                $convertedSalePrice = $currencyController->getCurrentCurrencyProductSalePrice($product);
+
+                if ($convertedSalePrice === null) {
+                    return $salePrice;
+                }
+
+                return $salePrice - (float)$product->get_sale_price('edit') + $convertedSalePrice;
+            }, 10, 3);
+
             add_filter('adp_product_get_price', function ($price, $product, $variation, $qty, $trdPartyData, $facade) {
                 if ($facade === null) {
                     return $price;
@@ -156,12 +175,11 @@ class SomewhereWarmBundlesCmp extends AbstractContainerCompatibility
      */
     public function calculateContainerPrice(WcCartItemFacade $facade, array $children): float
     {
-        $bundleProduct = $facade->getProduct();
-        $basePrice = floatval($bundleProduct->get_price());
+        $basePrice = $this->calculateContainerBasePrice($facade, $children);
         $childItemsPrice = 0.0;
         foreach ($children as $child) {
             $childProduct = $child->getProduct();
-            $childItemQty = $childProduct->is_sold_individually() ? 1 : $child->getQty() / $facade->getQty();
+            $childItemQty = $childProduct->is_sold_individually() ? 1 : $child->getQty() / $facade->getNonZeroQty();
             $childItemPrice = $this->calculatePartOfContainerPrice($child) * $childItemQty;
             $childItemsPrice += $childItemPrice;
         }
@@ -174,9 +192,25 @@ class SomewhereWarmBundlesCmp extends AbstractContainerCompatibility
      * @param array<int, WcCartItemFacade> $children
      * @return float
      */
-    public function calculateContainerBasePrice(WcCartItemFacade $facade, array $children): float
-    {
-        return floatval(CartProcessor::getProductPriceDependsOnPriceMode($facade->getProduct()));
+    public function calculateContainerBasePrice( WcCartItemFacade $facade, array $children): float {
+        $product = $facade->getProduct();
+        $currencyController = $this->context->currencyController;
+        $baseProduct = clone $product;
+
+        if ($currencyController->isCurrencyChanged()) {
+            $baseProduct->set_regular_price(
+                $currencyController->getDefaultCurrencyProductRegularPrice($product)
+            );
+
+            $salePrice = $currencyController->getDefaultCurrencyProductSalePrice($product);
+            $baseProduct->set_sale_price($salePrice === null ? '' : $salePrice);
+        }
+
+        $price = (float) CartProcessor::getProductPriceDependsOnPriceMode(
+            $baseProduct
+        );
+
+        return $currencyController->isCurrencyChanged() ? $currencyController->getCurrentCurrencyProductPriceWithCustomPrice( $product, $price) : $price;
     }
 
     public function getContainerPriceTypeByParentFacade(WcCartItemFacade $facade): ?ContainerPriceTypeEnum
@@ -304,7 +338,7 @@ class SomewhereWarmBundlesCmp extends AbstractContainerCompatibility
         WcCartItemFacade $parentFacade
     ): ContainerPartCartItem {
         if ($subContainerItem->isPricedIndividually()){
-            $subContainerItem->setQty($subContainerItem->getQty() / $parentFacade->getQty());
+            $subContainerItem->setQty($subContainerItem->getQty() / $parentFacade->getNonZeroQty());
         }
 
         return $subContainerItem;

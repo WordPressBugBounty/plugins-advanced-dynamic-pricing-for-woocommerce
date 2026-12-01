@@ -142,6 +142,25 @@ class CartCalculator implements ICartCalculator
      */
     public function processCart(&$cart)
     {
+        $suppress = function () {
+            return false;
+        };
+
+        add_filter("adp_get_price_html_is_mod_needed", $suppress, PHP_INT_MAX);
+        try {
+            return $this->calculateCart($cart);
+        } finally {
+            remove_filter("adp_get_price_html_is_mod_needed", $suppress, PHP_INT_MAX);
+        }
+    }
+
+    /**
+     * @param Cart $cart
+     *
+     * @return bool
+     */
+    protected function calculateCart(&$cart)
+    {
         if ($cart->isEmpty()) {
             return false;
         }
@@ -324,10 +343,7 @@ class CartCalculator implements ICartCalculator
                 return $newItem;
             }, $item->getItems());
 
-            $wcSalePriceBase = $wcSalePrice;
-            if ('discount_regular' === adp_context()->getOption('discount_for_onsale')) {
-                $wcSalePriceBase = $item->getCompatibility()->getContainerBasePriceForDiscountRegular( $item, $wcSalePrice);
-            }
+            $wcSalePriceBase = $item->getCompatibility()->getContainerBasePriceForDiscountRegular($item, $wcSalePrice);
 
             $newItem = new ContainerCartItem(
                 $item->getWcItem(),

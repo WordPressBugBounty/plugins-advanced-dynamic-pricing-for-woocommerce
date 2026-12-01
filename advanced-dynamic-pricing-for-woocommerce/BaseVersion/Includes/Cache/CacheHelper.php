@@ -4,6 +4,8 @@ namespace ADP\BaseVersion\Includes\Cache;
 
 use ADP\BaseVersion\Includes\Context;
 use ADP\BaseVersion\Includes\Core\Cart\Cart;
+use ADP\BaseVersion\Includes\Core\Cart\CartContext;
+use ADP\BaseVersion\Includes\Core\Cart\CartCustomer;
 use ADP\BaseVersion\Includes\Core\CartCalculator;
 use ADP\BaseVersion\Includes\Core\ICartCalculator;
 use ADP\BaseVersion\Includes\Core\Rule\Rule;
@@ -23,6 +25,7 @@ defined('ABSPATH') or exit;
 class CacheHelper
 {
     const KEY_ACTIVE_RULES_COLLECTION = 'adp_active_rule_collection';
+    const KEY_ACTIVE_RULES_BY_TIME = 'adp_active_rules_by_time';
     const KEY_ALREADY_LOADED_VARIABLES = 'adp_already_loaded_variables';
     const GROUP_RULES_CACHE = 'adp_rules';
     const GROUP_VARIATION_PROD_DATA_CACHE = 'adp_variation_product_data';
@@ -39,7 +42,10 @@ class CacheHelper
         return wp_cache_flush();
     }
 
-    public static function applyLanguageCurrency($key) {
+    public static function buildCacheKey($key) {
+        $prefix = defined('WC_ADP_PRO_VERSION_PATH') ? 'pro_' : 'base_';
+        $key = $prefix . $key;
+
         if( function_exists('get_locale'))
             $key .= "|".get_locale();
         if( function_exists('get_woocommerce_currency'))
@@ -49,20 +55,20 @@ class CacheHelper
 
     public static function cacheGet($key, $group = '', $force = false, &$found = null)
     {
-        return wp_cache_get(self::applyLanguageCurrency($key), $group, $force, $found);
+        return wp_cache_get(self::buildCacheKey($key), $group, $force, $found);
     }
 
     public static function cacheSet($key, $data, $group = '', $expire = 0)
     {
         if( apply_filters("adp_cache_enabled",true) )
-            return wp_cache_set( self::applyLanguageCurrency($key), $data, $group, (int)$expire);
+            return wp_cache_set( self::buildCacheKey($key), $data, $group, (int)$expire);
         else
             return false;
     }
 
     public static function cacheDelete($key, $group = '')
     {
-        return wp_cache_delete( self::applyLanguageCurrency($key), $group );
+        return wp_cache_delete( self::buildCacheKey($key), $group );
     }
 
     public static function cacheFlushGroup($group)
@@ -102,20 +108,103 @@ class CacheHelper
         // must load this class before reading rules from cache, to avoid __PHP_Incomplete_Class for custom conditions
         $storage         = Factory::get("Database_RuleStorage");
 
+        // all enabled rules, not filtered by time - it is done on every request in filterRulesByTime()
         $rulesCollection = self::cacheGet(self::KEY_ACTIVE_RULES_COLLECTION);
 
-        if ($rulesCollection instanceof RulesCollection) {
-            return $rulesCollection;
+        if ( ! ($rulesCollection instanceof RulesCollection)) {
+            $ruleRepository = new RuleRepository();
+            $rows            = $ruleRepository->getRules(array('active_only' => true, 'rule_types' => array(RuleTypeEnum::COMMON()->getValue(), RuleTypeEnum::EXCLUSIVE()->getValue())));
+            $rulesCollection = $storage->buildRules($rows);
+
+            self::cacheSet(self::KEY_ACTIVE_RULES_COLLECTION, $rulesCollection);
+            self::addRulesToCache($rulesCollection->getRules());
         }
 
-        $ruleRepository = new RuleRepository();
-        $rows            = $ruleRepository->getRules(array('active_only' => true, 'rule_types' => array(RuleTypeEnum::COMMON()->getValue(), RuleTypeEnum::EXCLUSIVE()->getValue())));
-        $rulesCollection = $storage->buildRules($rows);
+        return self::filterRulesByTime($rulesCollection);
+    }
 
-        self::cacheSet(self::KEY_ACTIVE_RULES_COLLECTION, $rulesCollection);
-        self::addRulesToCache($rulesCollection->getRules());
+    /**
+     * Removes the rules which are not active now (rule dates, time conditions).
+     * The hash of the result is a part of the price cache keys (processed products, cached cart),
+     * so cached prices expire when a rule starts or ends.
+     *
+     * "Mixed OR" rules (e.g. "date <= 9 Nov OR subtotal >= 1000") can not be removed,
+     * so the state of their time conditions is added to the hash. See BaseRule::getTimeConditionsState().
+     *
+     * @param RulesCollection $rulesCollection
+     *
+     * @return RulesCollection
+     */
+    protected static function filterRulesByTime($rulesCollection)
+    {
+        static $filtered = array();
 
-        return $rulesCollection;
+        $now = current_time('timestamp');
+        $key = self::KEY_ACTIVE_RULES_BY_TIME . '_' . $rulesCollection->getHash() . '_' . intdiv($now, MINUTE_IN_SECONDS);
+        if (isset($filtered[$key])) {
+            return $filtered[$key];
+        }
+
+        // ['ids' => active rule ids, 'time_state' => e.g. "12:1;15:0;"]
+        $cached = self::cacheGet($key, self::GROUP_RULES_CACHE);
+
+        if (is_array($cached) && isset($cached['ids'], $cached['time_state']) && is_array($cached['ids'])) {
+            $activeIds = $cached['ids'];
+            $timeState = (string)$cached['time_state'];
+        } else {
+            $context   = adp_context();
+            $cart      = new Cart(new CartContext(new CartCustomer()));
+            $activeIds = array();
+            $timeState = '';
+
+            foreach ($rulesCollection->getRules() as $rule) {
+                if ($rule->isActiveByTime($cart)) {
+                    $activeIds[] = $rule->getId();
+
+                    $ruleTimeState = $rule->getTimeConditionsState($cart);
+                    if ($ruleTimeState !== '') {
+                        $timeState .= $rule->getId() . ':' . $ruleTimeState . ';';
+                    }
+                    continue;
+                }
+
+                if ($rule->getDateTo() && $context->getOption("deactivate_rules_when_it_ends", false)
+                    && $rule->getDateTo()->getTimestamp() < $now) {
+                    (new RuleRepository())->markAsDisabledByPlugin($rule->getId());
+                }
+            }
+
+            // until the end of the current minute: the "time" condition has 1 minute precision
+            self::cacheSet(
+                $key,
+                array('ids' => $activeIds, 'time_state' => $timeState),
+                self::GROUP_RULES_CACHE,
+                MINUTE_IN_SECONDS - $now % MINUTE_IN_SECONDS
+            );
+        }
+
+        if (count($activeIds) === $rulesCollection->count() && $timeState === '') {
+            $result = $rulesCollection;
+        } elseif (count($activeIds) === $rulesCollection->count()) {
+            // copy, the cached object must not get the time state
+            $result = new RulesCollection($rulesCollection->getRules());
+        } else {
+            $activeMap = array_flip($activeIds);
+            $result    = new RulesCollection(array_values(array_filter(
+                $rulesCollection->getRules(),
+                function ($rule) use ($activeMap) {
+                    return isset($activeMap[$rule->getId()]);
+                }
+            )));
+        }
+
+        if ($timeState !== '') {
+            $result->setTimeStateHash(md5($timeState));
+        }
+
+        $filtered = array($key => $result);
+
+        return $result;
     }
 
     /**
@@ -155,7 +244,7 @@ class CacheHelper
         }
 
         if (is_null($context)) {
-            $context = new Context();
+            $context = adp_context();
         }
 
         $storage->withContext($context);
@@ -205,7 +294,7 @@ class CacheHelper
         }
 
         if (is_null($context)) {
-            $context = new Context();
+            $context = adp_context();
         }
 
         $storage->withContext($context);
@@ -383,8 +472,14 @@ class CacheHelper
             $parts[] = $item->getHash();
         }
 
-        foreach ($calc->getRulesCollection()->getRules() as $rule) {
+        $rulesCollection = $calc->getRulesCollection();
+        foreach ($rulesCollection->getRules() as $rule) {
             $parts[] = $rule->getHash();
+        }
+
+        // rule hashes do not change when time passes, see filterRulesByTime()
+        if ($rulesCollection->getTimeStateHash() !== '') {
+            $parts[] = $rulesCollection->getTimeStateHash();
         }
 
         $parts[]= md5( json_encode( $cart->getContext()->getCustomer()->getJson() ) );
@@ -395,6 +490,25 @@ class CacheHelper
         $hash = md5(implode('_', $parts));
 
         return $hash;
+    }
+
+    /**
+     * Groups kept in the memory of the current request, never sent to a persistent object cache (Redis, Memcached).
+     *
+     * WC_Product::__sleep() keeps only the id and __wakeup() reloads the whole product, so a persistent copy of
+     * the products would store nothing but the id (without expiration, one key per locale and currency)
+     * and a read would cost the same as wc_get_product().
+     */
+    const NON_PERSISTENT_GROUPS = array(self::GROUP_WC_PRODUCT);
+
+    /**
+     * Must be called before the first read or write of these groups.
+     */
+    public static function registerNonPersistentGroups()
+    {
+        if (function_exists('wp_cache_add_non_persistent_groups')) {
+            wp_cache_add_non_persistent_groups(self::NON_PERSISTENT_GROUPS);
+        }
     }
 
     /**

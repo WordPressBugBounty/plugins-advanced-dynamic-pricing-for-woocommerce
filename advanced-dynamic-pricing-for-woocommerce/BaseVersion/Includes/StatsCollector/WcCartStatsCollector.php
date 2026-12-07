@@ -82,6 +82,7 @@ class WcCartStatsCollector
             10,
             2
         );
+        add_action('woocommerce_store_api_checkout_order_processed', array($this, 'storeApiCheckoutOrderProcessed'), 5);
     }
 
     public function unsetActionCheckoutOrderProcessed()
@@ -101,6 +102,48 @@ class WcCartStatsCollector
             array($this, 'afterOrderCalculateTotalsDuringRestApi'),
             10
         );
+        remove_action('woocommerce_store_api_checkout_order_processed', array($this, 'storeApiCheckoutOrderProcessed'), 5);
+    }
+
+    /**
+     * @param \WC_Order $order
+     */
+    public function storeApiCheckoutOrderProcessed($order)
+    {
+        if ( ! isset(WC()->cart)) {
+            return;
+        }
+
+        if ( ! $this->reserveUsages($order)) {
+            throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException(
+                'adp_rule_usage_limit',
+                $this->getLimitReachedMessage(),
+                409
+            );
+        }
+
+        // reserved rows exist now, fill them with the full stats
+        $this->afterOrderCalculateTotalsDuringRestApi(true, $order);
+    }
+
+    private function reserveUsages(WC_Order $order)
+    {
+        list($orderStats) = $this->collectWcCartStats(WC());
+
+        if ((new RuleUsageReservation())->reserve($order->get_id(), array_keys($orderStats))) {
+            return true;
+        }
+
+        // the order already holds discounted prices, so it must not stay payable
+        $order->update_status('cancelled', 'Pricing rule usage limit reached.');
+
+        return false;
+    }
+
+    private function getLimitReachedMessage()
+    {
+        return __('A discount in your cart is no longer available. Please review your cart and place the order again.',
+            'advanced-dynamic-pricing-for-woocommerce');
     }
 
     /**
@@ -128,7 +171,15 @@ class WcCartStatsCollector
 
         $orderDate = current_time('mysql');
 
+        $reservation = new RuleUsageReservation();
+        $limited     = $reservation->getLimits(array_keys($orderStats));
+
         foreach ($orderStats as $ruleId => $statsItem) {
+            // limited rules are recorded only by reserve(), here we just update them
+            if (isset($limited[$ruleId]) && ! $reservation->hasUsage($orderId, $ruleId)) {
+                continue;
+            }
+
             $statsItem = array_merge(array(
                 'order_id'         => $orderId,
                 'rule_id'          => $ruleId,
@@ -166,6 +217,11 @@ class WcCartStatsCollector
     {
         if ( ! isset(WC()->cart)) {
             return;
+        }
+
+        if ( ! $this->reserveUsages($order)) {
+            // WC_Checkout::process_checkout() turns this into a checkout error notice
+            throw new \Exception($this->getLimitReachedMessage());
         }
 
         $order_item_ids = [];

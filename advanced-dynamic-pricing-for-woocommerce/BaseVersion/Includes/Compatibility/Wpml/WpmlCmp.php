@@ -194,6 +194,44 @@ class WpmlCmp
         return ! is_null($this->sitepress) && ($this->sitepress instanceof \SitePress);
     }
 
+    /**
+     * @param int $productId Product or variation ID.
+     * @return int[]
+     */
+    public function getAllProductLanguageIds($productId): array
+    {
+        $productId = (int)$productId;
+        if ($productId <= 0) {
+            return [];
+        }
+
+        $productIds = [$productId];
+        if (!$this->isActiveSitepress()) {
+            return $productIds;
+        }
+
+        $postType = get_post_type($productId);
+        if (!in_array($postType, ['product', 'product_variation'], true)) {
+            return $productIds;
+        }
+
+        $elementType = apply_filters('wpml_element_type', $postType);
+        $trid = apply_filters('wpml_element_trid', null, $productId, $elementType);
+        if (!$trid) {
+            return $productIds;
+        }
+
+        $translations = apply_filters('wpml_get_element_translations', null, $trid, $elementType);
+        foreach (is_array($translations) ? $translations : [] as $translation) {
+            $translatedId = is_object($translation) && isset($translation->element_id) ? (int)$translation->element_id : 0;
+            if ($translatedId > 0 && get_post_type($translatedId) === $postType && get_post_status($translatedId) === 'publish') {
+                $productIds[] = $translatedId;
+            }
+        }
+
+        return wp_parse_id_list($productIds);
+    }
+
     public function loadRequirements()
     {
         if (!did_action('plugins_loaded')) {

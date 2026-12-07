@@ -5,6 +5,7 @@ namespace ADP\BaseVersion\Includes\Compatibility;
 use ADP\BaseVersion\Includes\Context;
 use ADP\BaseVersion\Includes\Context\Currency;
 use ADP\BaseVersion\Includes\Context\CurrencyController;
+use ADP\BaseVersion\Includes\WC\WcShippingRateFacade;
 use Yay_Currency\Helpers\YayCurrencyHelper;
 
 defined('ABSPATH') or exit;
@@ -97,13 +98,49 @@ class YayCurrencyCmp
             }, 999);
 
             add_filter('wc_price_args', array($this, 'filterAjaxPriceArgs'), 90);
+            add_filter('adp_converted_shipping_rate', array($this, 'roundShippingRate'), 10, 2);
             add_filter(
                 'yay_currency_is_original_product_price',
                 array($this, 'skipConvertedProductPrice'),
                 PHP_INT_MAX,
                 3
             );
+
         }
+    }
+
+    /**
+     *
+     * @param \WC_Shipping_Rate $rate
+     * @param CurrencyController $controller
+     * @return \WC_Shipping_Rate
+     */
+    public function roundShippingRate($rate, CurrencyController $controller)
+    {
+        if (!$rate instanceof \WC_Shipping_Rate
+            || $controller->getCurrentCurrency()->getCode() === $controller->getDefaultCurrency()->getCode()
+            || !is_callable([YayCurrencyHelper::class, 'round_price_by_currency'])
+            || apply_filters('yay_currency_will_not_round_shipping_cost', false)
+        ) {
+            return $rate;
+        }
+
+        $currencyData = $this->getCurrencyData($controller->getCurrentCurrency()->getCode());
+        $cost = (float) $rate->get_cost();
+
+        if (!$currencyData || $cost <= 0) {
+            return $rate;
+        }
+
+        $roundedCost = max(0.0, (float) YayCurrencyHelper::round_price_by_currency($cost, $currencyData));
+        if ($roundedCost === $cost) {
+            return $rate;
+        }
+
+        $wrapper = new WcShippingRateFacade($rate);
+        $wrapper->setNewCost($roundedCost);
+
+        return $wrapper->getRate();
     }
 
     public function removeShippingCostConversion()

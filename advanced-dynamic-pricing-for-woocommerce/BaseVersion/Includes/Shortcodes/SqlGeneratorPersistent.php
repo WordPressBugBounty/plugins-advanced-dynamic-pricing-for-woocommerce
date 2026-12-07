@@ -3,6 +3,7 @@
 namespace ADP\BaseVersion\Includes\Shortcodes;
 
 use ADP\BaseVersion\Includes\Context;
+use ADP\BaseVersion\Includes\Compatibility\Wpml\WpmlCmp;
 use ADP\BaseVersion\Includes\Core\Rule\SingleItemRule;
 use ADP\BaseVersion\Includes\Helpers\Helpers;
 use Automattic\WooCommerce\Internal\ProductAttributesLookup\LookupDataStore;
@@ -16,6 +17,13 @@ class SqlGeneratorPersistent
      * @var Context|null
      */
     protected $context;
+
+    protected $includeAllProductTranslations = false;
+
+    public function includeAllProductTranslations()
+    {
+        $this->includeAllProductTranslations = true;
+    }
 
     protected $appliedRules = array();
 
@@ -75,6 +83,9 @@ class SqlGeneratorPersistent
         $excludeIds = array();
         if(count($filter->getExcludeFilters())) {
             $excludeGenerator = new self();
+            if ($this->includeAllProductTranslations) {
+                $excludeGenerator->includeAllProductTranslations();
+            }
             foreach($filter->getExcludeFilters() as $excludeFilter) {
                 $excludeGenerator->applyFilterToQuery($excludeFilter);
             }
@@ -82,7 +93,7 @@ class SqlGeneratorPersistent
             $excludeIds = $excludeGenerator->getProductIds();
         }
 
-        $this->excludeIds = array_merge($this->excludeIds, $excludeIds);       
+        $this->excludeIds = array_merge($this->excludeIds, $excludeIds);
 
         $this->appliedRules[] = $rule;
 
@@ -193,6 +204,22 @@ class SqlGeneratorPersistent
                 array_diff(wp_list_pluck($products, 'parent_id'), array(0))));
         } else {
             $productIds = wp_parse_id_list(wp_list_pluck($products, 'child_id'));
+        }
+
+        if (!$this->includeAllProductTranslations) {
+            return $productIds;
+        }
+
+        $wpmlCmp = new WpmlCmp();
+        $context = $this->context ?: adp_context();
+        if ($wpmlCmp->isActiveSitepress() && $wpmlCmp->shouldTranslate() && $context->isTranslateRules()) {
+            $translatedProductIds = [];
+            foreach ($productIds as $productId) {
+                foreach ($wpmlCmp->getAllProductLanguageIds($productId) as $translatedId) {
+                    $translatedProductIds[$translatedId] = $translatedId;
+                }
+            }
+            $productIds = array_values($translatedProductIds);
         }
 
         return $productIds;

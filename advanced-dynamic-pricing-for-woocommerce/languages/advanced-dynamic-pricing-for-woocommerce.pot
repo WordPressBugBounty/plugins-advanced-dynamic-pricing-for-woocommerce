@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Dynamic Pricing for WooCommerce (Pro)\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 13:37+0000\n"
+"POT-Creation-Date: 2026-12-04 16:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: \n"
@@ -52,7 +52,7 @@ msgstr ""
 #: BaseVersion/Includes/Compatibility/GiftCardsSomewhereWarmCmp.php:42
 #: BaseVersion/Includes/Compatibility/WcsAttCmp.php:47
 #: BaseVersion/Includes/Compatibility/SmartCouponsCmp.php:45
-#: BaseVersion/Includes/Compatibility/YayCurrencyCmp.php:47
+#: BaseVersion/Includes/Compatibility/YayCurrencyCmp.php:48
 #: BaseVersion/Includes/Compatibility/WebToffeeWooGiftCardsCmp.php:45
 #: BaseVersion/Includes/Compatibility/WooCommerceMultiCurrencyCmp.php:45
 #: BaseVersion/Includes/Compatibility/WcPgCurrencyCmp.php:46
@@ -63,7 +63,7 @@ msgstr ""
 #: BaseVersion/Includes/Compatibility/VillaThemeMultiCurrencyCmp.php:41
 #: BaseVersion/Includes/Compatibility/WoocsCmp.php:47
 #: BaseVersion/Includes/Compatibility/AeliaSwitcherCmp.php:42
-#: BaseVersion/Includes/Compatibility/Wpml/WpmlCmp.php:201
+#: BaseVersion/Includes/Compatibility/Wpml/WpmlCmp.php:239
 #, php-format
 msgid "%1$s should not be called earlier the %2$s action."
 msgstr ""
@@ -158,6 +158,12 @@ msgstr ""
 
 #: BaseVersion/Includes/Helpers/Helpers.php:237
 msgid "[Rest of the World]"
+msgstr ""
+
+#: BaseVersion/Includes/StatsCollector/WcCartStatsCollector.php:145
+msgid ""
+"A discount in your cart is no longer available. Please review your cart and "
+"place the order again."
 msgstr ""
 
 #: BaseVersion/Includes/CustomizerExtensions/CustomizerExtensions.php:270

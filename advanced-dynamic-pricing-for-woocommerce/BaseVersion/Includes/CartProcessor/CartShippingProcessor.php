@@ -133,6 +133,8 @@ class CartShippingProcessor
 
             if ($this->context->currencyController->isCurrencyChanged()) {
                 $rate->set_cost(floatval($rate->get_cost()) * $this->context->currencyController->getRate());
+
+                $rate = apply_filters('adp_converted_shipping_rate', $rate, $this->context->currencyController);
             }
         }
 

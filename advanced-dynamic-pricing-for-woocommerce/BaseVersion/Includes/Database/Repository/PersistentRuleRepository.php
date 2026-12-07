@@ -110,6 +110,7 @@ class PersistentRuleRepository implements PersistentRuleRepositoryInterface
 
         /** @var $sqlGenerator SqlGeneratorPersistent */
         $sqlGenerator = Factory::get("Shortcodes_SqlGeneratorPersistent");
+        $sqlGenerator->includeAllProductTranslations();
 
         /** @var RuleStorage $storage */
         $storage         = Factory::get("Database_RuleStorage");

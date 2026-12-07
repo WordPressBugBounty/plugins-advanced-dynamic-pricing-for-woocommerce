@@ -186,6 +186,10 @@ class WpcCompositeCmp extends AbstractContainerCompatibility
         ContainerPartCartItem $subContainerItem,
         WcCartItemFacade $parentFacade
     ): ContainerPartCartItem {
+        $priceType = $this->getContainerPriceTypeByParentFacade($parentFacade);
+        if ($subContainerItem->isPricedIndividually() && $priceType !== null && $priceType->equals(ContainerPriceTypeEnum::BASE_PLUS_SUM_OF_SUB_ITEMS())) {
+            $subContainerItem->setQty($subContainerItem->getQty() / $parentFacade->getNonZeroQty());
+        }
 
         return $subContainerItem;
     }
